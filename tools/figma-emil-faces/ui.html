@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px 18px;font:12px/1.45 Inter,"Segoe UI",sans-serif;background:var(--figma-color-bg,#fff);color:var(--figma-color-text,#1d263b)}
+h2{font-size:14px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 10px;color:var(--figma-color-text-secondary,#57657a)}
+button,select{font:inherit;color:inherit;background:var(--figma-color-bg,#fff);border:1px solid var(--figma-color-border,#ccd4de);border-radius:7px;min-height:32px;padding:5px 9px;width:100%}
+button{font-weight:550;cursor:pointer}
+button:hover:not(:disabled){background:var(--figma-color-bg-hover,#eef5fb)}
+button.primary{background:var(--figma-color-bg-brand,#176bbf);color:var(--figma-color-text-onbrand,white);border-color:transparent}
+button.primary:hover:not(:disabled){background:var(--figma-color-bg-brand-hover,#185a9a)}
+button:disabled,select:disabled{opacity:.48;cursor:default}
+.row{display:flex;gap:8px;margin:8px 0}
+.row button{flex:1}
+hr{height:1px;border:0;background:var(--figma-color-border,#e2e8ef);margin:14px 0 12px}
+label{display:flex;align-items:center;gap:5px}
+input{margin:0}
+#feedback{font-size:11.5px;line-height:16px;margin:11px 0 0;min-height:36px;color:var(--figma-color-text-secondary,#4e647d)}
+#feedback.error{color:var(--figma-color-text-danger,#b82f34)}
+[hidden]{display:none!important}
+.field{display:grid;grid-template-columns:86px 1fr;gap:8px;margin:6px 0}
+.field label{color:var(--figma-color-text-secondary,#57657a)}
+.checks{justify-content:space-between;margin:12px 0}
+.shortcuts button{font-size:11.5px;padding:4px 5px}
+select{min-width:0}option{color:var(--figma-color-text,#1d263b);background:var(--figma-color-bg,#fff)}
+</style>
+</head>
+<body>
+<h2>Лицо Эмиля</h2>
+<p>Три ракурса и 12 эмоций. У каждой эмоции можно отдельно изменить глаза, брови и рот.</p>
+<div class="row shortcuts">
+<button id="make" disabled>Создать набор</button>
+<button id="blink" disabled>Взгляд</button>
+<button id="speech" disabled>Речь</button>
+<button id="details" disabled>Детали</button>
+</div>
+<hr>
+<h2>Новый экземпляр</h2>
+<div class="field"><label for="angle">Ракурс</label><select id="angle" disabled></select></div>
+<div class="field"><label for="pose">Эмоция</label><select id="pose" disabled></select></div>
+<div class="field"><label for="eyes">Глаза</label><select id="eyes" disabled></select></div>
+<div class="field"><label for="brows">Брови</label><select id="brows" disabled></select></div>
+<div class="field"><label for="mouth">Рот</label><select id="mouth" disabled></select></div>
+<div class="row checks">
+<label><input id="collar" type="checkbox" checked> С воротником</label>
+<label><input id="mirror" type="checkbox"> Отразить по горизонтали</label>
+</div>
+<button id="insert" class="primary" disabled>Вставить лицо</button>
+<div class="row shortcuts"><button id="audit" disabled>Проверить</button><button id="export" disabled>Скачать ZIP</button><button id="refresh">Обновить</button></div>
+<div id="feedback" aria-live="polite"></div>
+<script>
+const el=id=>document.getElementById(id);
+// ZIP без повторного сжатия. Имена каталогов и файлов содержат только ASCII.
+function zipFiles(files) {
+  const table=Uint32Array.from({length:256},(_,i)=>{
+    let v=i;
+    for(let k=0;k<8;k++)v=v&1 ? (v>>>1)^0xedb88320 : (v>>>1);
+    return v>>>0;
+  });
+  const pack=(...fields)=>{
+    const bytes=new Uint8Array(fields.reduce((n,[size])=>n+size,0)),v=new DataView(bytes.buffer);
+    let at=0;
+    for(const [width,value] of fields){
+      if(width===4)v.setUint32(at,value>>>0,true);else v.setUint16(at,value,true);
+      at+=width;
+    }
+    return bytes;
+  };
+  const time=new Date(),date=((time.getFullYear()-1980)<<9)|((time.getMonth()+1)<<5)|time.getDate();
+  const hour=(time.getHours()<<11)|(time.getMinutes()<<5)|(time.getSeconds()>>1);
+  const local=[],central=[];
+  let offset=0,dirSize=0;
+  for(const entry of files) {
+    const data=new Uint8Array(entry.bytes),name=new TextEncoder().encode(entry.name);
+    let crc=0xffffffff;
+    for(const b of data)crc=table[(crc^b)&255]^(crc>>>8);
+    const common=[[2,20],[2,0],[2,0],[2,hour],[2,date],[4,crc^0xffffffff],[4,data.length],[4,data.length],[2,name.length],[2,0]];
+    const header=pack([4,0x04034b50],...common);
+    const dir=pack([4,0x02014b50],[2,20],...common,[2,0],[2,0],[2,0],[4,0],[4,offset]);
+    local.push(header,name,data);
+    central.push(dir,name);
+    offset+=header.length+name.length+data.length;
+    dirSize+=dir.length+name.length;
+  }
+  const end=pack([4,0x06054b50],[2,0],[2,0],[2,files.length],[2,files.length],[4,dirSize],[4,offset],[2,0]);
+  return new Blob([...local,...central,end],{type:'application/zip'});
+}
+function download(files) {
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(zipFiles(files));
+  link.download='emil-faces-figma.zip';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+}
+
+let state={};
+function send(type,panel){
+  document.querySelectorAll('button,select,input').forEach(n=>n.disabled=true);
+  el('feedback').className='';
+  el('feedback').textContent=type==='make'?'Создаю компоненты…':'Проверяю слои…';
+  const msg={type,panel,angle:el('angle').selectedIndex,pose:el('pose').selectedIndex,
+    collar:el('collar').checked,mirror:el('mirror').checked};
+  for(const k of ['eyes','brows','mouth'])msg[k]=el(k).selectedIndex-1;
+  parent.postMessage({pluginMessage:msg},'*');
+}
+function choices(id,items,inherit){
+  const n=el(id);
+  if(n.children.length)return;
+  if(inherit)n.add(new Option('Как в эмоции'));
+  items.forEach(text=>n.add(new Option(text)));
+}
+window.onmessage=event=>{
+  const msg=event.data.pluginMessage;
+  if(!msg)return;
+  if(msg.type==='progress'){el('feedback').textContent=msg.note;return;}
+  if(msg.type==='archive'){download(msg.files);return;}
+  if(!['state','error'].includes(msg.type))return;
+  state=msg;
+  if(msg.type==='state'){
+    choices('angle',msg.angles);choices('pose',msg.poses);
+    for(const k of ['eyes','brows','mouth'])choices(k,msg.names[k],true);
+  }
+  document.querySelectorAll('button,select,input').forEach(n=>n.disabled=!msg.ready);
+  el('make').textContent=msg.ready?'Лица':'Создать набор';
+  el('make').disabled=msg.type==='error';
+  el('make').title=msg.ready?'Фрейм '+msg.ids.main+' · Набор '+msg.ids.head:'Создать компоненты на текущей странице';
+  if(msg.ready)for(const k of ['blink','speech','details'])el(k).title='Фрейм '+msg.ids[k];
+  el('insert').title=msg.ids?.copy?'Экземпляр '+msg.ids.copy:'Вставить в выбранный фрейм или рядом с набором';
+  el('refresh').disabled=false;
+  el('feedback').className=msg.error||msg.type==='error'?'error':'';
+  el('feedback').textContent=msg.note;
+};
+el('make').onclick=()=>send(state.ready?'show':'make','main');
+for(const k of ['blink','speech','details'])el(k).onclick=()=>send('show',k);
+for(const k of ['insert','audit','export','refresh'])el(k).onclick=()=>send(k);
+send('refresh');
+</script>
+</body>
+</html>
