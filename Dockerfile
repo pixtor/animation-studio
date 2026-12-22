@@ -17,6 +17,7 @@ COPY --from=build /studio/node_modules node_modules/
 COPY --from=build /studio/dist dist/
 COPY --from=build /studio/src/rig/local-plan.mjs /studio/src/rig/plan.json src/rig/
 COPY --from=build /studio/src/rig/choreo/*.mjs src/rig/choreo/
+COPY --from=build /studio/src/rig/choreo/*.json src/rig/choreo/
 COPY server/ server/
 COPY --from=build /studio/server/compiled/ server/compiled/
 RUN node -e "Promise.all([import('./server/http.mjs'),import('./server/compiled/rig.mjs')])"

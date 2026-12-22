@@ -34,7 +34,13 @@ type Drag={index:number;edge:number;x:number;pixels:number;start:number;end:numb
 function Library({add,close}:{add:(motion:MotionId)=>void;close:()=>void}){
  const [filter,search]=useState('')
  const [group,select]=useState<MotionChannel>()
- const matches=motions.filter(t=>(!group||t.channel===group)&&(t.name+' '+channelNames[t.channel]+' '+t.hint).toLowerCase().includes(filter.trim().toLowerCase()))
+ const normalize=(text:string)=>text.toLowerCase().replaceAll('ё','е')
+ const words=normalize(filter.trim()).split(/\s+/)
+ const matches=motions.filter(t=>{
+   if(group&&t.channel!==group)return false
+   const text=normalize([t.name,channelNames[t.channel],t.hint,t.keywords,t.id].join(' '))
+   return words.every(word=>text.includes(word))
+ })
  return <div className="mt-library">
   <div className="mt-search"><Search size={16}/><input aria-label="Поиск движения" value={filter} placeholder="Найти движение" onChange={e=>search(e.target.value)}/>
    <Icon icon={X} size={15} label="Закрыть каталог" onClick={close}/>
@@ -160,7 +166,7 @@ export function MotionTracks({value:list,update,seconds:duration,jump,embedded=f
       }}>
        {motions.filter(el=>el.channel===m.channel).map(el=><option key={el.id} value={el.id}>{el.name}</option>)}
       </select>
-      {m.sided&&<Icon icon={Copy} label="Дублировать на другую сторону" disabled={full} size={16} onClick={()=>append(m.id,t)}/>}
+      {(m.channel==='arm'||m.channel==='hand')&&<Icon icon={Copy} label="Дублировать на другую сторону" disabled={full} size={16} onClick={()=>append(m.id,t)}/>}
       <Icon icon={Trash2} label={'Удалить движение · '+m.name} size={16} onClick={()=>{
        update(list.filter((_,i)=>i!==active));say('');focus(Math.max(active-1,0));if(list.length===1)show(true)
       }}/>

@@ -31,9 +31,9 @@ const doc=(frames:Frame[])=>{
 }
 const roundTrip=(frames:Frame[])=>validate(JSON.parse(JSON.stringify(doc(frames)))).scenes[0].frames
 
-test('30 different motions are shared by all characters and directions, support stays fixed in a squat',()=>{
- assert.equal(motions.length,30)
- assert.equal(new Set(motions.map(t=>t.id)).size,30)
+test('all motions are shared by all characters and directions, support stays fixed in a squat',()=>{
+ assert.equal(new Set(motions.map(t=>t.id)).size,motions.length)
+ assert.equal(new Set(motions.map(t=>t.name)).size,motions.length)
  assert.equal(new Set(motions.map(t=>t.channel)).size,8)
  for(const {id:actor} of rig.characters)for(let view=0;view<8;view++){
   const p=rig.neutral(actor,view),side=view>0&&view<4?'left':'right'

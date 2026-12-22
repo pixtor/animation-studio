@@ -6,8 +6,10 @@ import type {MotionTrack,MotionChannel,MotionId} from './motions.mjs'
 import {clamp} from '../../core/model'
 import {smooth,mix,unit,warn,cached,sin,cycleWeight,blendBone,blendDigits,direction} from './motionMath'
 import type {Cue,Memo,Arm} from './motionMath'
+import {handMotion} from './handMotion'
+import {faceMotion} from './faceMotion'
 
-const order:MotionChannel[]=['legs','torso','arm','hand','head','eyes','brows','mouth']
+const order:MotionChannel[]=['legs','torso','head','arm','hand','eyes','brows','mouth']
 type Clip={source:MotionTrack;start:number;end:number;group:string;channel:MotionChannel;finish:number}
 function cue(c:Clip,at:number,notes:string[]): Cue|undefined{
  const clip=c.source, id=clip.motion, repeat=clip.repeat??1
@@ -194,6 +196,7 @@ function digits(actor:CharacterId,p:RigPose,k:Arm,q:Cue,memo:Memo){
   warn(notes,(k==='la'?'Левая':'Правая')+' кисть занята. Уберите предмет или опору перед сменой жеста.')
   return p
  }
+ if(id!=='fingerPlay'&&!gestures[id])return handMotion(actor,p,k,q,memo)
  let sign:HandConfig
  if(id==='fingerPlay'){
   const pattern:MotionId[]=['peace','horns','thumbsUp','palm']
@@ -228,7 +231,7 @@ function expression(p:RigPose,c:Cue){
   case 'browLift':q.browL=pct(q.browL+67*w);q.browR=pct(q.browR+58*w);break
   case 'smile':q.smile=pct(mix(q.smile,88,w));break
   case 'gasp':q.jaw=unit(mix(q.jaw,78,w)/100)*100;q.wide=pct(q.wide-34*w);break
-  default:throw Error('Неизвестное движение '+id)
+  default:return faceMotion(p,c)
  }
  return {...p,q,u:q.roll!==p.q.roll?{...p.u,head:q.roll}:p.u}
 }

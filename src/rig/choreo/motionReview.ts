@@ -152,12 +152,15 @@ export function observeMotion(brief: Brief, plan: StoryPlan, w: number, h: numbe
       record(prefix + 'head', { value: [q.turn * 15, q.roll, q.pitch, p.u.neck], scale: 0.25 })
     if (q.turn === 6) return // direct rear view hides the brows, eyes and mouth
     if (lanes.has('glance'))
-      record(prefix + 'glance', { value: [q.look * 20, q.gazeX, q.gazeY], scale: 0.1 })
+      record(prefix + 'glance', { value: [q.look * 20, q.gazeX, q.gazeY, q.converge, q.pupil], scale: 0.1 })
     if (lanes.has('blink')) record(prefix + 'blink', { value: [q.blinkL, q.blinkR], scale: 0.05 })
     if (lanes.has('brows'))
-      record(prefix + 'brows', { value: [q.brow * 20, q.browL, q.browR, q.tiltL, q.tiltR], scale: 0.1 })
+      record(prefix + 'brows', { value: [q.brow * 20, q.browL, q.browR, q.tiltL, q.tiltR, q.arch], scale: 0.1 })
     if (lanes.has('mouth') && !role.text)
-      record(prefix + 'mouth', { value: [q.mouth * 20, q.smile, q.jaw, q.wide], scale: 0.1 })
+      record(prefix + 'mouth', {
+        value: [q.mouth * 20, q.smile, q.jaw, q.wide, q.smirk, q.cheeks, +q.tongue * 20, +q.teeth * 20],
+        scale: 0.1,
+      })
   }
   function finish(report: (msg: string, amount: number) => void) {
     const missing: string[] = [],

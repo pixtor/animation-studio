@@ -1,0 +1,167 @@
+{
+  "march": {
+    "channel": "legs",
+    "name": "Шаг на месте",
+    "hint": "Перенос опоры с пятки на носок",
+    "cyclic": true
+  },
+  "jog": {
+    "channel": "legs",
+    "name": "Бег на месте",
+    "hint": "Две опоры и фаза полёта",
+    "cyclic": true
+  },
+  "squat": {
+    "channel": "legs",
+    "name": "Присесть",
+    "hint": "Сгиб коленей с опорой на обе стопы"
+  },
+  "breathe": {
+    "channel": "torso",
+    "name": "Вдох и выдох",
+    "hint": "Грудная клетка слегка поднимается",
+    "cyclic": true
+  },
+  "lean": {
+    "channel": "torso",
+    "name": "Наклониться",
+    "hint": "Податься в выбранную сторону",
+    "directed": true
+  },
+  "sway": {
+    "channel": "torso",
+    "name": "Перенести вес",
+    "hint": "Мягкое покачивание с возвратом",
+    "directed": true,
+    "cyclic": true
+  },
+  "raise": {
+    "channel": "arm",
+    "name": "Поднять руку",
+    "hint": "Поднять к уровню лица"
+  },
+  "reach": {
+    "channel": "arm",
+    "name": "Протянуть руку",
+    "hint": "Вытянуть вперёд на уровне плеча"
+  },
+  "wave": {
+    "channel": "arm",
+    "name": "Помахать",
+    "hint": "Поднять предплечье и качнуть запястьем"
+  },
+  "present": {
+    "channel": "arm",
+    "name": "Предложить",
+    "hint": "Вывести локоть вперёд, подставить ладонь"
+  },
+  "chest": {
+    "channel": "arm",
+    "name": "Рука к груди",
+    "hint": "Поднести кисть к сердцу"
+  },
+  "salute": {
+    "channel": "arm",
+    "name": "К виску",
+    "hint": "Поднять кисть к виску"
+  },
+  "guard": {
+    "channel": "arm",
+    "name": "Встать в защиту",
+    "hint": "Поднять руку к подбородку"
+  },
+  "fist": {
+    "channel": "hand",
+    "name": "Сжать кулак",
+    "hint": "Собрать пальцы в кулак"
+  },
+  "palm": {
+    "channel": "hand",
+    "name": "Раскрыть ладонь",
+    "hint": "Развести все пять пальцев"
+  },
+  "thumbsUp": {
+    "channel": "hand",
+    "name": "Лайк",
+    "hint": "Вытянуть большой палец вверх"
+  },
+  "point": {
+    "channel": "hand",
+    "name": "Указать",
+    "hint": "Вытянуть указательный палец"
+  },
+  "peace": {
+    "channel": "hand",
+    "name": "Два пальца",
+    "hint": "Развести указательный и средний"
+  },
+  "horns": {
+    "channel": "hand",
+    "name": "Коза",
+    "hint": "Вытянуть указательный и мизинец"
+  },
+  "ok": {
+    "channel": "hand",
+    "name": "Окей",
+    "hint": "Сомкнуть большой и указательный"
+  },
+  "fingerPlay": {
+    "channel": "hand",
+    "name": "Распальцовка",
+    "hint": "Сменить несколько знаков пальцами"
+  },
+  "nod": {
+    "channel": "head",
+    "name": "Кивнуть",
+    "hint": "Лёгкий замах и кивок вниз",
+    "cyclic": true
+  },
+  "shake": {
+    "channel": "head",
+    "name": "Покачать головой",
+    "hint": "Отрицательно повернуть голову",
+    "directed": true,
+    "cyclic": true
+  },
+  "tilt": {
+    "channel": "head",
+    "name": "Склонить голову",
+    "hint": "Склонить к плечу",
+    "directed": true
+  },
+  "turn": {
+    "channel": "head",
+    "name": "Обернуться",
+    "hint": "Повернуть голову в сторону",
+    "directed": true
+  },
+  "blink": {
+    "channel": "eyes",
+    "name": "Моргнуть",
+    "hint": "Закрыть и открыть веки",
+    "cyclic": true,
+    "lane": "blink"
+  },
+  "glance": {
+    "channel": "eyes",
+    "name": "Перевести взгляд",
+    "hint": "Посмотреть в сторону",
+    "directed": true,
+    "lane": "glance"
+  },
+  "browLift": {
+    "channel": "brows",
+    "name": "Приподнять брови",
+    "hint": "Удивлённо вскинуть брови"
+  },
+  "smile": {
+    "channel": "mouth",
+    "name": "Улыбнуться",
+    "hint": "Мягко поднять уголки губ"
+  },
+  "gasp": {
+    "channel": "mouth",
+    "name": "Ахнуть",
+    "hint": "Приоткрыть рот от неожиданности"
+  }
+}

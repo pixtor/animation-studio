@@ -4,6 +4,7 @@ import {createServer} from 'vite'
 import {mkdir} from 'node:fs/promises'
 import {join} from 'node:path'
 import assert from 'node:assert/strict'
+import {motions} from '../src/rig/choreo/motions.mjs'
 const errorLog=[]
 const button=(root,name)=>root.getByRole('button',{name,exact:true})
 const folder=process.env.SLONYATA_SCREENSHOTS
@@ -67,7 +68,7 @@ async function test(page,w){
  await capture(page,'stage-'+w)
  await open()
  await pane.waitFor()
- assert.equal(await pane.locator('.mt-shelf button').count(),30)
+ assert.equal(await pane.locator('.mt-shelf button').count(),motions.length)
  assert.deepEqual(await assertFit(pane),[])
  await capture(page,'catalog-'+w)
  await button(pane,'Рука').click()

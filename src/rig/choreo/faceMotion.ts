@@ -1,6 +1,6 @@
 import type { RigPose } from '../types'
 import { clamp } from '../../core/model'
-import { mix, smooth, unit, type Cue } from './motionMath'
+import { mix, smooth, type Cue } from './motionMath'
 
 // The head turns in twelve drawings. Use their actual angles to avoid a
 // 135-degree twist when a tilt starts in a rear three-quarter view.
