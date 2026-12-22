@@ -78,7 +78,11 @@ function caMix(from,to,t,mode){
   if(from.view===to.view)w.u=skMixPose(caMeta(w.actor,w.view),uniHandsKey(from),uniHandsKey(to),f,'linear').u;
   else{
    const a=from.view,b=to.view,d=((b-a+12)%8)-4;
-   const v=(Math.round(a+f*d)+8)%8;
+   // При двух полуоборотах выбираем ту же дугу, что hdMix. Номера
+   // ракурсов растут в сторону убывания угла головы, по 45° за шаг.
+   const yaw=normalizeDeg(HD_Y[to.q.turn]-HD_Y[from.q.turn]);
+   const steps=d===-4&&Math.abs(yaw)===180?-yaw/45:d;
+   const v=(Math.round(a+f*steps)+8)%8;
    const A=a===v?from:caGait(from,v),B=b===v?to:caGait(to,v);w.view=v;
    if(w.actor==='ak'&&w.opt?.pockets)w.opt.layers={...(f<.5?A:B).opt.layers};
    w.u=skMixPose(caMeta(w.actor,v),uniHandsKey(A),uniHandsKey(B),f,'linear').u;w.u.view=v;
