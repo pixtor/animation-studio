@@ -657,3 +657,47 @@
 .scene-name svg {
   flex: none;
 }
+.scene-name b {
+  display: none;
+}
+@container editor-stage (max-width: 430px) {
+  .tools-left:has(.delete-scene) .scene-name span {
+    display: none;
+  }
+  .tools-left:has(.delete-scene) .scene-name b {
+    display: block;
+    font-weight: 600;
+  }
+}
+.tools-left .delete-scene {
+  flex: none;
+}
+.delete-scene .icon:hover, .delete-scene [aria-expanded=true] {
+  color: var(--danger);
+  background: #ffeff0;
+}
+.scene-confirm {
+  padding: 9px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.scene-confirm p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 6px 0 12px;
+}
+.scene-confirm > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.scene-confirm button {
+  padding: 8px 10px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+.scene-confirm .danger {
+  color: white;
+  background: var(--danger);
+}

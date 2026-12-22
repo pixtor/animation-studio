@@ -1,8 +1,8 @@
 import {useRef,useState} from 'react'
-import {Check,ChevronDown,CloudCheck,CloudOff,Copy,Download,FileDown,FilePlus2,FolderOpen,Frame,HelpCircle,Keyboard,LoaderCircle,MonitorPlay,PanelsTopLeft,Pencil,Plus,Redo2,Save,Settings2,Sparkles,Undo2} from 'lucide-react'
+import {Check,ChevronDown,CloudCheck,CloudOff,Copy,Download,FileDown,FilePlus2,FolderOpen,Frame,HelpCircle,Keyboard,LoaderCircle,MonitorPlay,PanelsTopLeft,Pencil,Plus,Redo2,Save,Settings2,Sparkles,Trash2,Undo2} from 'lucide-react'
 import {formats,reformat} from '../core/model'
 import type {Format} from '../core/model'
-import {addScene,change,copyScene,currentScene,fit,goScene,modal,stop,toast,undo,useEditor} from '../core/store'
+import {addScene,change,copyScene,currentScene,fit,goScene,modal,removeScene,stop,toast,undo,useEditor} from '../core/store'
 import {downloadProject,importProject,saveNow} from '../core/persistence'
 import {Icon,Item,Pop} from './Atoms'
 import {localFile} from '../art/resources'
@@ -84,8 +84,9 @@ export function FormatButton(){
 }
 export function SceneButton(){
  const a=useEditor()
- return <Pop width={254} button={(toggle,open)=>
-  <button className="tool-text scene-name" aria-expanded={open} onClick={toggle} title="Сцены" aria-label="Выбрать сцену"><span>{currentScene(a).name}</span><ChevronDown size={14}/></button>}>
+ const scene=currentScene(a)
+ return <><Pop width={254} button={(toggle,open)=>
+  <button className="tool-text scene-name" aria-expanded={open} onClick={toggle} title={scene.name} aria-label="Выбрать сцену"><span>{scene.name}</span><b>№{a.s+1}</b><ChevronDown size={14}/></button>}>
   {close=><>
     <h4>Сцены</h4>
     <div className="scroll-menu">{a.doc.scenes.map((scene,i)=><Item icon={i===a.s?Check:Frame} key={scene.id} onClick={()=>{goScene(i);close()}} shortcut={scene.frames.length+' к.'}>{scene.name}</Item>)}</div>
@@ -95,4 +96,15 @@ export function SceneButton(){
     <Item icon={Settings2} onClick={()=>{close();modal('scenes')}}>Управление сценами</Item>
   </>}
  </Pop>
+ {a.doc.scenes.length>1&&<Pop key={scene.id} width={254} align="center" className="delete-scene" button={(toggle,open)=>
+  <Icon icon={Trash2} label="Удалить текущую сцену" size={16} aria-expanded={open} onClick={()=>{stop();toggle()}}/>}>
+  {close=><div className="scene-confirm">
+    <strong>Удалить сцену «{scene.name}»?</strong>
+    <p>Кадров — {scene.frames.length}. {a.doc.sounds.some(sound=>sound.sceneId===scene.id)&&'Звук этой сцены тоже удалится. '}Действие можно отменить.</p>
+    <div><button className="ghost" onClick={close}>Отмена</button>
+     <button className="danger" onClick={()=>{close();removeScene();toast('Сцена удалена')}}>Удалить сцену</button>
+    </div>
+  </div>}
+ </Pop>}
+ </>
 }
