@@ -4,7 +4,9 @@ import { createCanvas, Path2D } from '@napi-rs/canvas'
 import { express } from '../src/core/examples/express'
 import { totalTicks, type Actor, type Frame, type Project } from '../src/core/model'
 import { validate } from '../src/core/validation'
-import { hand } from '../src/rig'
+import { hand, resolve } from '../src/rig'
+import { nightWatch } from '../src/core/examples/nightWatch'
+import { pivot } from '../src/art/puppet'
 
 Object.assign(globalThis, { Path2D, document: { createElement: () => createCanvas(1, 1) } })
 
@@ -61,4 +63,39 @@ test('Express keeps both passengers behind the doors and holds floor three throu
   const raised = actor(talk[28], 'vlad')
   assert.equal(hand('vlad', raised.rig!, 'la').p, '3')
   assert.ok(actor(floor[12], 'ivan').rig!.q.gazeY < 0)
+})
+
+test('The flashlight follows the grip through the pan, turn and reaction', () => {
+  const [intro, dark, reveal, question, finale] = silent(nightWatch(), 12, [
+    'Кто здесь?',
+    'Мяу?',
+    'Фух… Котёнок.',
+    'Ты один?',
+    'Ладно. Беру всех.',
+  ])
+  const eyes = dark.map((f) => f.layers.find((l) => l.id === 'kittenEyes')!)
+  assert.ok(eyes.every((l) => l.kind === 'image'))
+  assert.ok(!dark.some((f) => f.layers.some((l) => l.kind === 'actor')))
+  for (const f of [...intro, ...reveal, ...question, ...finale]) {
+    const a = actor(f, 'askar')
+    const flash = resolve(a.character, a.rig!)
+    const palm = flash.hands.ra!
+    const light = f.layers.find((l) => l.name === 'Свет фонарика')!
+    const beam = f.layers.find((l) => l.name === 'Луч фонарика')!
+    assert.equal(palm.q.prop, 14)
+    assert.equal(beam.angle, flash.solution.limbs.ra.thetaEnd)
+    const x = (light.x - a.x) / a.scale + pivot[0],
+      y = (light.y - a.y) / a.scale + pivot[1]
+    assert.ok(Math.abs(Math.hypot(x - palm.socket[0], y - palm.socket[1]) - 80) < 1)
+    const angle = (beam.angle * Math.PI) / 180
+    assert.equal(beam.kind, 'image')
+    if (beam.kind === 'image') {
+      assert.ok(Math.abs(light.x - (beam.x - ((beam.w * beam.scale) / 2) * Math.cos(angle))) < 0.01)
+      assert.ok(Math.abs(light.y - (beam.y - ((beam.w * beam.scale) / 2) * Math.sin(angle))) < 0.01)
+    }
+  }
+  const count = (f: Frame) => f.layers.filter((l) => l.id.startsWith('visitor') && l.opacity > 0).length
+  assert.equal(count(question.at(-1)!), 0)
+  assert.equal(count(finale[8]), 4)
+  assert.equal(count(finale.at(-1)!), 8)
 })

@@ -16,7 +16,7 @@ import {
 import type { Actor, Layer, Picture, Project } from '../model'
 import { visemes } from '../speech'
 
-export type Cue = [from: number, until: number, speaker: CharacterId, text: string]
+export type Cue = [from: number, until: number, speaker: CharacterId | null, text: string]
 type Camera = { zoom?: number; x?: number; y?: number }
 type Drawing = { layers: Layer[]; camera?: Camera }
 type Pose = RigPose | ((i: number) => RigPose)
