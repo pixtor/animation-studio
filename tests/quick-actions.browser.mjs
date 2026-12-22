@@ -118,7 +118,7 @@ try {
   await button('Открыть копию').click()
   await button('Меню проекта · Общение на подкасте').waitFor()
   await page.setViewportSize({ width: 1366, height: 800 })
-  const download = async (kind) => {
+  const download = async (kind, save = true) => {
     await button('Экспорт').click()
     const dialog = page.locator('.export-dialog')
     await dialog.getByRole('button', { name: kind, exact: true }).click()
@@ -129,7 +129,7 @@ try {
       button(kind === 'Проект' ? 'Скачать проект' : 'Скачать MP4').click(),
     ])
     const data = await readFile(await download.path())
-    if (shots) await writeFile(shots + '/' + download.suggestedFilename(), data)
+    if (save && shots) await writeFile(shots + '/' + download.suggestedFilename(), data)
     await dialog.getByRole('button', { name: 'Закрыть', exact: true }).click()
     return data
   }
@@ -154,11 +154,37 @@ try {
       new Set(s.frames.map((f) => f.layers.find((l) => l.id === speaker.id).rig.q.mouth)).size > 2,
     )
   }
+  await button('Заменить во всех сценах').click()
+  await button('Влад').click()
+  await page.getByText('Влад · сцен 5, кадров 168', { exact: true }).waitFor()
+  const recast = JSON.parse(gunzipSync(await download('Проект', false)).toString())
+  assert.deepEqual(recast.sounds, doc.sounds)
+  assert.deepEqual(recast.media, doc.media)
+  for (const [i, shot] of recast.scenes.entries()) {
+    for (const [j, frame] of shot.frames.entries()) {
+      const before = doc.scenes[i].frames[j].layers
+      const guest = frame.layers.find((l) => l.kind === 'actor' && l.character === 'vlad')
+      assert.equal(guest.movement.actor, 'vlad')
+      assert.deepEqual(guest.movement.tracks, before.find((l) => l.id === guest.id).movement.tracks)
+      assert.deepEqual(
+        frame.layers.filter((l) => l.id !== guest.id),
+        before.filter((l) => l.id !== guest.id),
+      )
+    }
+  }
+  await page.keyboard.press('Control+z')
+  const restored = JSON.parse(gunzipSync(await download('Проект', false)).toString())
+  assert.deepEqual(restored.scenes, doc.scenes)
+  assert.deepEqual(restored.sounds, doc.sounds)
+  console.log('Recast, export and single undo passed across all 168 frames and 5 audio tracks')
   await page
     .locator('[data-project-file]')
     .setInputFiles({ name: 'podcast.slon', mimeType: 'application/octet-stream', buffer: packed })
   await button('Дорожки движений').click()
   await page.locator('.mt-bar').first().waitFor()
+  await page.locator('.mt-add').click()
+  assert.equal(await page.locator('.mt-shelf button').count(), 200)
+  assert.equal(await page.locator('.mt-tabs button').count(), 11)
   await page.keyboard.press('Escape')
   const data = await download('MP4')
   const input = new Input({ source: new BufferSource(data), formats: [MP4] })
@@ -172,6 +198,22 @@ try {
   } finally {
     input.dispose()
   }
+  await button('ИИ · Сценарий').click()
+  const director = page.locator('.studio-director')
+  await director.getByRole('button', { name: /Дай пять!/ }).click()
+  await director.locator('.loop-stage canvas').waitFor()
+  await director.getByRole('button', { name: /Добавить сцену ·/ }).click()
+  await director.waitFor({ state: 'hidden' })
+  const five = JSON.parse(gunzipSync(await download('Проект', false)).toString())
+  const pair = five.scenes.find((s) => s.name === 'Дай пять!')
+  assert.ok(pair)
+  const actors = pair.frames[12].layers.filter((l) => l.kind === 'actor')
+  assert.deepEqual(
+    actors.map((a) => a.rig.view),
+    [6, 2],
+  )
+  assert.ok(actors.every((a) => a.movement.tracks[0].motion === 'highFive'))
+  console.log('200 catalog entries, 10 categories and a two-person greeting passed')
   assert.deepEqual(errors, [])
 } finally {
   await browser?.close()
