@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { gunzipSync } from 'node:zlib'
+import { Input, MP4, BufferSource } from 'mediabunny'
 
 const direct = process.env.SLONYATA_EDITOR_URL
 const server = direct
@@ -107,6 +109,70 @@ try {
   assert.equal(await scene.getAttribute('title'), current)
   assert.deepEqual(errors, [])
   console.log('Scene shortcut, confirmation and undo passed')
+  await button('Примеры проектов').click()
+  await button('Смотреть пример «Общение на подкасте»').waitFor()
+  if (shots) await page.screenshot({ path: shots + '/examples.png' })
+  await button('Смотреть пример «Общение на подкасте»').click()
+  await button('Приостановить пример').click()
+  if (shots) await page.screenshot({ path: shots + '/watch.png' })
+  await button('Открыть копию').click()
+  await button('Меню проекта · Общение на подкасте').waitFor()
+  await page.setViewportSize({ width: 1366, height: 800 })
+  const download = async (kind) => {
+    await button('Экспорт').click()
+    const dialog = page.locator('.export-dialog')
+    await dialog.getByRole('button', { name: kind, exact: true }).click()
+    if (kind === 'MP4')
+      await dialog.getByLabel('Разрешение', { exact: true }).selectOption(shots ? '1080' : '360')
+    const [download] = await Promise.all([
+      page.waitForEvent('download', { timeout: 90000 }),
+      button(kind === 'Проект' ? 'Скачать проект' : 'Скачать MP4').click(),
+    ])
+    const data = await readFile(await download.path())
+    if (shots) await writeFile(shots + '/' + download.suggestedFilename(), data)
+    await dialog.getByRole('button', { name: 'Закрыть', exact: true }).click()
+    return data
+  }
+  const packed = await download('Проект')
+  const doc = JSON.parse(gunzipSync(packed).toString())
+  assert.equal(doc.scenes.length, 5)
+  assert.equal(doc.sounds.length, 5)
+  for (const s of doc.scenes) {
+    const audio = doc.sounds.find((c) => c.sceneId === s.id)
+    assert.ok(doc.media[audio.media].data.startsWith('data:audio/mpeg;base64,'))
+    assert.ok(audio.length + audio.start <= s.frames.length / doc.fps)
+    for (const frame of s.frames) {
+      const actors = frame.layers.filter((l) => l.kind === 'actor')
+      assert.deepEqual(
+        actors.map((a) => a.character),
+        ['emil', 'ilya'],
+      )
+      assert.ok(actors.every((a) => a.movement.tracks.length))
+    }
+    const speaker = s.frames[0].layers.find((l) => l.movement?.spoken)
+    assert.ok(
+      new Set(s.frames.map((f) => f.layers.find((l) => l.id === speaker.id).rig.q.mouth)).size > 2,
+    )
+  }
+  await page
+    .locator('[data-project-file]')
+    .setInputFiles({ name: 'podcast.slon', mimeType: 'application/octet-stream', buffer: packed })
+  await button('Дорожки движений').click()
+  await page.locator('.mt-bar').first().waitFor()
+  await page.keyboard.press('Escape')
+  const data = await download('MP4')
+  const input = new Input({ source: new BufferSource(data), formats: [MP4] })
+  try {
+    const duration = doc.scenes.flatMap((s) => s.frames).reduce((n, f) => n + f.ticks, 0) / doc.fps
+    for (const track of [await input.getPrimaryAudioTrack(), await input.getPrimaryVideoTrack()]) {
+      assert.ok(track)
+      assert.ok(Math.abs((await track.computeDuration()) - duration) < 0.1)
+    }
+    console.log('Podcast, project round trip, editable tracks and MP4 with sound passed', duration)
+  } finally {
+    input.dispose()
+  }
+  assert.deepEqual(errors, [])
 } finally {
   await browser?.close()
   await server?.close()

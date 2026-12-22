@@ -23,7 +23,9 @@
 .projects-grid button{flex-direction:column;align-items:start;gap:4px;text-align:left;overflow:hidden;border:1px solid var(--edge);border-radius:11px;padding:0 0 11px;min-width:0}
 .poster{position:relative;width:100%;aspect-ratio:16/9;display:flex;align-items:stretch;overflow:hidden;gap:1px;background:#d3d5eb;margin-bottom:8px}
 .poster .preview{width:100%;min-width:0;object-fit:cover}
-.poster.demo-0 .preview{width:25%}
+.poster.montage .preview{width:25%}
+.example-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;min-height:152px;background:#f7f6fc;border-radius:12px;padding:12px;font-size:13px}
+.projects-grid .example-placeholder button{border:0;color:var(--violet);padding:4px 0}
 .poster b{position:absolute;bottom:7px;right:7px;color:white;background:#211e33bb;padding:3px 6px;border-radius:5px;font-weight:580;font-size:11px}
 .projects-grid button>span,.projects-grid button>small{max-width:100%;padding:0 11px}
 .projects-grid button>span{font-size:13px;font-weight:630}

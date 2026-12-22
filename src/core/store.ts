@@ -89,11 +89,15 @@ export function go(index:number,extend=false){
 }
 export function goScene(n:number){
  const s=clamp(n,0,read().doc.scenes.length-1)
- ui({s,i:0,layer:read().doc.scenes[s].frames[0].layers.at(-1)?.id??null,anchor:null,scope:'frame',bgScope:'frame',playing:false,modal:null,activeSound:null})
+ ui({s,i:0,layer:firstEditable(read().doc.scenes[s]),anchor:null,scope:'frame',bgScope:'frame',playing:false,modal:null,activeSound:null})
+}
+function firstEditable(scene:Scene){
+ const layers=scene.frames[0].layers
+ return layers.findLast(l=>!l.hidden&&!l.locked)?.id??layers.at(-1)?.id??null
 }
 export function load(doc:Project){
  merge=undefined
- ui({doc,layer:doc.scenes[0].frames[0].layers.at(-1)?.id??null,i:0,s:0,past:[],future:[],scope:'frame',bgScope:'frame',anchor:null,
+ ui({doc,layer:firstEditable(doc.scenes[0]),i:0,s:0,past:[],future:[],scope:'frame',bgScope:'frame',anchor:null,
   playing:false,modal:null,activeSound:null,sheet:null,pane:'actor',tool:'select',tab:'poses',zoom:1,panX:0,panY:0,save:'busy',copiedFrames:undefined,copiedLayer:undefined})
 }
 export function change(fn:(doc:Project)=>void,after:Partial<State>={},group=''){

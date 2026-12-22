@@ -15,6 +15,7 @@ import {ArrowDown,ArrowUp,Copy,FilePlus2,FolderOpen,Play,Plus,Trash2} from 'luci
 import {castActor,classicExample,example,formats,fpsOptions,project,reformat,tickCount,timecode,totalTicks} from '../core/model'
 import type {Format,Project} from '../core/model'
 import {restDay} from '../core/restDay'
+import {podcastExample} from '../core/podcast'
 import {bounds,currentScene,addScene,between,change,copyScene,fit,insertSequence,modal,removeScene,reorderScene,selectedActor,ui,useEditor} from '../core/store'
 import {forgetProject,openSaved,savedProjects,switchProject} from '../core/persistence'
 import type {Saved} from '../core/persistence'
@@ -57,7 +58,15 @@ function ProjectDialog(){
  const [tab,setTab]=useState<'cloud'|'local'|'examples'>(a.modal==='examples'?'examples':location.protocol==='file:'?'local':'cloud')
  const [watch,show]=useState<Project>()
  const reel=useMemo(()=>watch?.scenes.flatMap(scene=>scene.frames),[watch])
+ const [podcast,setPodcast]=useState<Project>()
+ const [podcastError,setPodcastError]=useState(false)
  const demos=useMemo(()=>tab==='examples'?[restDay(),example(),{...classicExample(),title:'Пробежка · готовые позы'}]:[],[tab])
+ useEffect(()=>{
+   if(tab!=='examples'||podcast||podcastError)return
+   let active=true
+   void podcastExample().then(p=>{if(active)setPodcast(p)},()=>{if(active)setPodcastError(true)})
+   return ()=>{active=false}
+ },[tab,podcast,podcastError])
  const refresh=()=>savedProjects().then(setSaved).catch(()=>setError('Автосохранение в этом браузере недоступно. Скачивайте файлы проекта из меню.'))
  useEffect(()=>{void refresh()},[])
  function open(p:Project|string){
@@ -65,7 +74,7 @@ function ProjectDialog(){
   loading(true)
   void (typeof p==='string'?openSaved(p):switchProject(p)).catch(e=>{setError(e.message);loading(false)})
  }
- if(watch&&reel)return <Dialog title={watch.title} className="projects-dialog example-watch" close={close} busy={busy}>
+ if(watch&&reel)return <Dialog title={watch.title} className={'projects-dialog example-watch'+(watch.format==='16:9'?' example-wide':'')} close={close} busy={busy}>
   <div className="modal-body stack">
    <LoopPreview frames={reel} media={watch.media} format={watch.format} fps={watch.fps} soundtrack={watch} label={'Просмотр примера «'+watch.title+'»'}/>
    {!!error&&<p className="error">{error}</p>}
@@ -85,12 +94,15 @@ function ProjectDialog(){
   <Segment label="Проекты" value={tab} options={[[ 'cloud','Сервер'],['local','Устройство'],['examples','Примеры']]} onChange={setTab}/>
   {tab==='cloud'?<Cloud/>:tab==='examples'?<>
   <div className="projects-grid demos">
-  {demos.map((d,i)=><div className="example-card" key={d.id}>
+  {[podcast,...demos].map((d,i)=>!d?<div className="example-placeholder" role="status" key="waiting">
+    <strong>Общение на подкасте</strong>
+    {podcastError?<button onClick={()=>setPodcastError(false)}>Повторить загрузку</button>:<span>Загружаем реплики…</span>}
+  </div>:<div className="example-card" key={d.id}>
    <button onClick={()=>open(d)} aria-label={'Открыть пример «'+d.title+'»'}>
-   <div className={'poster demo-'+i}>
-   {i===0?<>
+   <div className={'poster'+(i===1?' montage':'')}>
+   {i===1?<>
     {[ [0,20],[1,17],[5,18],[8,34] ].map(([s,f])=><Preview key={s} frame={d.scenes[s].frames[f]} format={d.format} media={d.media}/>)}
-   </>:<Preview frame={d.scenes[0].frames[0]} format={d.format} media={d.media}/>}
+   </>:<Preview frame={d.scenes[0].frames[i===0?18:0]} format={d.format} media={d.media}/>}
     <b>{timecode(totalTicks(d)/d.fps,true)}</b>
    </div>
    <span>{d.title}</span><small>{d.format} · {d.sounds.length?'Со звуком':'Без звука'}</small>

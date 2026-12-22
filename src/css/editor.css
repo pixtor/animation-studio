@@ -441,6 +441,20 @@
 .example-watch .loop-stage {
   height: min(52dvh, 470px);
 }
+.example-watch.example-wide {
+  width: min(930px, calc(100vw - 24px));
+}
+.example-wide .loop-stage {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  max-height: max(115px, calc(100dvh - 252px));
+  background: #191624;
+}
+@media (max-height: 480px) {
+  .example-watch .loop-info { display: none; }
+  .example-watch .loop-stage { max-height: max(90px, calc(100dvh - 202px)); }
+}
 .example-watch .loop-stage .preview {
   width: 100%;
   height: 100%;
