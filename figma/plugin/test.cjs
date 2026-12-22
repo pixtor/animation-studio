@@ -26,6 +26,7 @@ for(const actor of caAvailable())for(let i=0;i<HD_D.length;i++)for(let j=0;j<HD_
 }
 return n`)
 assert.equal(faces,(views.list.length+1)*12*12)
+assert.equal(test("return cPath(hfDisk([74,22],15.8),offset(0,0))[0].s.length"),4)
 new Function(read(modules.main))
 new Function(read(modules.ui).split('<script>')[1].split('</script>')[0])
 console.log(JSON.stringify({actors:views.list.map(q=>q[0]),phases:feet[0],footError:feet[1],jointsAndGestures:limbs.reduce((s,t)=>s+t[1],0),faces}))

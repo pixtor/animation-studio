@@ -1,7 +1,15 @@
 function hfX(p){return hfF(p[0])+' '+hfF(p[1])}
 function hfOff(p,x,y){return [p[0]+x,p[1]+y]}
-function hfDisk(p,r){const [x,y]=p,b=.55228475*r;
- return 'M '+hfX([x-r,y])+' C '+[[-r,-b],[-b,-r],[0,-r],[b,-r],[r,-b],[r,0],[r,b],[b,r],[0,r],[-b,r],[-r,b],[-r,0]].map(o=>hfX([x+o[0],y+o[1]])).join(' ')+' Z'}
+function hfDisk(p,r){
+ const [x,y]=p,b=.55228475*r;
+ // cPath reads an explicit command for each cubic segment of the wrist.
+ const point=(dx,dy)=>hfX([x+dx,y+dy])
+ return ['M',point(-r,0),
+   'C',point(-r,-b),point(-b,-r),point(0,-r),
+   'C',point(b,-r),point(r,-b),point(r,0),
+   'C',point(r,b),point(b,r),point(0,r),
+   'C',point(-b,r),point(-r,b),point(-r,0),'Z'].join(' ')
+}
 function hfLine(pts,close=true){return 'M '+pts.map(hfX).join(' L ')+(close?' Z':'')}
 function hfSmooth(ps,close=true,k=.9){
  const n=ps.length;
