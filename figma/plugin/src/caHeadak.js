@@ -348,4 +348,3 @@ function akBuildHead(view=0,q={}){
 }
 function akHead(view,q){return akBuildHead(view,q).layers}
 function akPins(view,q){return akBuildHead(view,q).pins}
-

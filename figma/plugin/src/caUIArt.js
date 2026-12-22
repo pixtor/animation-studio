@@ -7,7 +7,12 @@ const caPerson=(id=caChoose())=>caPeopleUI().find(q=>q.id===id)||{id:'em',title:
 const caPickUI=(label,key,values,sel)=>choice('ca-'+key,values,sel,label);
 function caVector(live,id,points=false,compact=false){
  if(!live||!live.paths)return '';
- const q=live.q,pins=live.points,px=compact?'0 0 220 224':'-28 -18 276 264';
+ const q=live.q,pins=live.points;
+ // У Аскара пряди ниже опоры шеи, а при наклоне в профиль за рамку
+ // уходит козырёк. Держим масштаб неизменным при перетаскивании точек.
+ const px=live.actor==='ak'
+   ? (compact?'0 0 220 268':'-80 -18 380 302')
+   : (compact?'0 0 220 224':'-28 -18 276 264');
  const nodes=[],defs=[];
  let mask='';
  for(let i=0;i<live.paths.length;i++){
