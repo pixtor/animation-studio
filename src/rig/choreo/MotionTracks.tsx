@@ -172,6 +172,7 @@ export function MotionTracks({value:list,update,seconds:duration,jump,embedded=f
       }}/>
      </div>
      <small>{m.hint}</small>
+     {(m.group==='props'||m.group==='dialogue')&&<small>Это движение занимает руку и кисть с выбранной стороны.</small>}
      {(m.sided||m.directed)&&<div className="mt-sides">
       {(['left','right'] as const).map(s=><button type="button" key={s} aria-pressed={(t.side??'right')===s} onClick={()=>change(active,{side:s})}>
        {m.sided?(s==='left'?'Левая':'Правая'):(s==='left'?'Влево':'Вправо')}

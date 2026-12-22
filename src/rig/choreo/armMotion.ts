@@ -14,7 +14,7 @@ const distance = (a: RigPoint, b: RigPoint) => Math.hypot(a[0] - b[0], a[1] - b[
 
 // Angles are measured from a hanging arm towards the given side. The elbow
 // and wrist can lead or follow the shoulder independently within a beat.
-function arc(t: number, ...keys: Beat[]): Angles {
+export function arc(t: number, ...keys: Beat[]): Angles {
   const i = keys.findIndex(([at]) => at >= t)
   const b = keys[i < 0 ? keys.length - 1 : i]
   if (i <= 0) return [b[1], b[2], b[3] ?? 0]

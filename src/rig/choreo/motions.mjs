@@ -5,6 +5,7 @@ import arm from './armMotions.json' with {type:'json'}
 import leg from './legMotions.json' with {type:'json'}
 import torso from './torsoMotions.json' with {type:'json'}
 import props from './propMotions.json' with {type:'json'}
+import dialogue from './dialogueMotions.json' with {type:'json'}
 import {z} from 'zod'
 
 // Shared by the editor, the director and the headless renderer. No rig data or
@@ -14,8 +15,8 @@ export const channelNames = {
  eyes:'Глаза', brows:'Брови', mouth:'Рот'
 }
 
-export const groupNames={...channelNames,props:'Предметы'}
-const catalogs=[base,face,hand,arm,leg,torso,props]
+export const groupNames={...channelNames,props:'Предметы',dialogue:'Общение'}
+const catalogs=[base,face,hand,arm,leg,torso,props,dialogue]
 export const motions=catalogs.flatMap(source=>Object.entries(source).map(([id,m])=>({
  ...m,id,group:m.group??m.channel,digits:m.channel==='hand',sided:m.channel==='arm'||m.channel==='hand'||!!m.sided,
  directed:!!m.directed,cyclic:!!m.cyclic,keywords:m.keywords??''
@@ -29,9 +30,12 @@ export const lane=t=>{
  if(m.channel==='eyes')return m.lane
  return m.channel
 }
-// A gesture made with an object controls both the elbow and the grip.
+// Coordinated gestures and objects control both the elbow and the grip.
 // The other side and all facial channels are still independent.
-export const lanes=t=>motionInfo[t.motion].prop?[lane(t),'hand.'+(t.side??'right')]:[lane(t)]
+export const lanes=t=>{
+ const group=motionInfo[t.motion].group
+ return group==='props'||group==='dialogue'?[lane(t),'hand.'+(t.side??'right')]:[lane(t)]
+}
 export const sharesLane=(a,b)=>lanes(a).some(l=>lanes(b).includes(l))
 export const laneName=t=>{
  const m=motionInfo[t.motion]

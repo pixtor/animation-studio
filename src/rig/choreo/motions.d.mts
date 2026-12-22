@@ -6,9 +6,10 @@ import type arm from './armMotions.json'
 import type leg from './legMotions.json'
 import type torso from './torsoMotions.json'
 import type props from './propMotions.json'
-export type MotionId=keyof typeof base|keyof typeof face|keyof typeof hand|keyof typeof arm|keyof typeof leg|keyof typeof torso|keyof typeof props
+import type dialogue from './dialogueMotions.json'
+export type MotionId=keyof typeof base|keyof typeof face|keyof typeof hand|keyof typeof arm|keyof typeof leg|keyof typeof torso|keyof typeof props|keyof typeof dialogue
 export type MotionChannel='legs'|'torso'|'arm'|'hand'|'head'|'eyes'|'brows'|'mouth'
-export type MotionGroup=MotionChannel|'props'
+export type MotionGroup=MotionChannel|'props'|'dialogue'
 export type MotionSide='left'|'right'
 export type MotionTrack={motion:MotionId;side?:MotionSide;start?:number;end?:number;repeat?:number;strength?:number;hold?:boolean;muted?:boolean}
 export type MotionInfo={id:MotionId;channel:MotionChannel;group:MotionGroup;prop?:number;name:string;hint:string;keywords:string;lane?:string;digits:boolean;sided:boolean;directed:boolean;cyclic:boolean}

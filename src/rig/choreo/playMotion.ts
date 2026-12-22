@@ -13,6 +13,7 @@ import armMotions from './armMotions.json'
 import {legMotion} from './legMotion'
 import {torsoMotion} from './torsoMotion'
 import {prepareProp,propMotion} from './propMotion'
+import {dialogueMotion} from './dialogueMotion'
 
 const order:MotionChannel[]=['legs','torso','head','arm','hand','eyes','brows','mouth']
 type Clip={source:MotionTrack;start:number;end:number;group:string;channel:MotionChannel;finish:number;cut:boolean}
@@ -44,7 +45,9 @@ export function compileMotion(actor:CharacterId,list?:MotionTrack[],notes:string
    const next=tracks.filter(o=>sharesLane(o,source)&&(o.start??0)>=end).sort((a,b)=>a.start!-b.start!)[0]
    // A change of grip must release both lanes before another object or a
    // free hand is sampled. Adjacent clips with the same object can blend.
-   const changeGrip=!!next&&motionInfo[source.motion].prop!==motionInfo[next.motion].prop
+   const current=motionInfo[source.motion],following=next&&motionInfo[next.motion]
+   const changeGrip=!!next&&(current.prop!==following.prop||
+     (current.group==='dialogue')!==(following.group==='dialogue'))
    let finish=end
    if(source.hold&&!motionInfo[source.motion].cyclic){
      // Ease straight from a held shape into its successor rather than
@@ -153,13 +156,14 @@ function arm(actor:CharacterId,p:RigPose,k:Arm,q:Cue,memo:Memo){
   warn(notes,(k==='la'?'Левая':'Правая')+' рука закреплена. Освободите её для движения.')
   return p
  }
- const {prop}=motionInfo[id]
- if(prop){
+ const {prop,group}=motionInfo[id]
+ if(prop||group==='dialogue'){
   const h=rig.hand(actor,p,k)
   if(h.flat||h.pin||h.prop&&h.prop!==prop){
     warn(notes,(k==='la'?'Левая':'Правая')+' кисть занята. Освободите её для движения «'+motionInfo[id].name+'».')
     return p
   }
+  if(group==='dialogue')return dialogueMotion(actor,p,k,q,memo)
   return propMotion(actor,h.prop?p:prepareProp(actor,p,k,id),k,q,memo)
  }
  if(Object.hasOwn(armMotions,id))return armMotion(actor,p,k,q,memo)
