@@ -73,7 +73,7 @@ function render(){
  for(const name of ['walk','run'])for(let v=0;v<8;v++){
   add(name+v,8,172,()=>actors.flatMap(id=>caLoop(id,name,v).map(p=>full(p))));
  }
- add('legacy',6,205,()=>actors.flatMap(id=>caRole(id).presets().map(p=>({parts:uaOriginal(caFrom(id,p)).parts,box:[0,0,854,1012]}))));
+ if(typeof uaOriginal==='function')add('legacy',6,205,()=>actors.flatMap(id=>caRole(id).presets().map(p=>({parts:uaOriginal(caFrom(id,p)).parts,box:[0,0,854,1012]}))));
  add('custom',6,240,()=>actors.flatMap(id=>caRole(id).presets().map(p=>{
    const rec=caFrom(id,p),k=rec.opt.hands.ra==='free'?'la':'ra';
    return hand(rec,k,302,325)
