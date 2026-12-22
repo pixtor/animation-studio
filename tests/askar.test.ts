@@ -103,6 +103,26 @@ test('Opening one hand or picking up a phone leaves the other hand inside the po
   }
 })
 
+test('A far-hand wave reaches past the hair without moving in front of the head', () => {
+  for (const view of [2, 3, 5, 6]) {
+    const side = view < 4 ? 'right' : 'left'
+    const k = side === 'right' ? 'ra' : 'la'
+    const motion = compileMotion(id, [
+      { motion: 'wave', side },
+      { motion: 'palm', side },
+    ])!
+    const base = changeView(id, pocket(), view)
+    for (const t of [1 / 3, 5 / 12, 0.5, 7 / 12, 2 / 3]) {
+      const { layers, solution } = resolve(id, motion.sample(base, t))
+      const hand = layers.findIndex((l) => l.handPart === k)
+      assert.ok(hand >= 0 && hand < layers.findIndex((l) => l.key === 'hairCap'))
+      const outward = side === 'right' ? -1 : 1
+      const reach = outward * (solution.limbs[k].w[0] - solution.body.head[0])
+      assert.ok(reach > 100, `view ${view}, phase ${t}, wrist ${reach}`)
+    }
+  }
+})
+
 test('The Figma greeting is an editable clip with a wave and speech', () => {
   const path = new URL('../figma/rig/examples/hello-askar.motion.json', import.meta.url)
   const clip = motionFile.parse(JSON.parse(readFileSync(path, 'utf8')))

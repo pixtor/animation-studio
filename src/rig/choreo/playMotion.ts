@@ -183,7 +183,11 @@ function arm(actor:CharacterId,p:RigPose,k:Arm,q:Cue,memo:Memo){
   // Leave the face clear by extending the forearm, then lift the palm.
   const across=!far&&(v===1||v===7)
   const clearance=actor==='ivan'?11:0
+  // Keep the far arm behind Askar's head. In profile and rear three-quarter
+  // views reach past his hair with the elbow, then turn the palm upright.
+  const outside=id==='wave'&&actor==='askar'&&far&&(rear||v===2||v===6)
   const [a,b,roll]=id==='present'?[across?43:58,-12,0]:id==='reach'?[9,-7,0]:
+    outside?(rear?[-6,-42+7*wag,-34+11*wag]:[9,-58+9*wag,-18+11*wag]):
     id==='wave'?(across?[1+clearance,-29+clearance+6*wag,-32+12*wag]:[23,-76+12*wag,11*wag]):
     across?[16+clearance,-30+clearance,-16]:[31,-59,0]
   const lower=facing(b)
