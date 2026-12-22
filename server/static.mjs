@@ -6,7 +6,8 @@ import {HttpError} from './errors.mjs'
 const mime=new Map(Object.entries({
  '.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
  '.html':'text/html; charset=utf-8','.svg':'image/svg+xml','.bin':'application/octet-stream',
- '.webp':'image/webp','.woff2':'font/woff2','.woff':'font/woff','.png':'image/png','.wasm':'application/wasm'
+ '.webp':'image/webp','.woff2':'font/woff2','.woff':'font/woff','.png':'image/png','.wasm':'application/wasm',
+ '.mp3':'audio/mpeg'
 }))
 
 // Resolve only files discovered in the finished Vite bundle. Never turn URL strings into filesystem paths.
