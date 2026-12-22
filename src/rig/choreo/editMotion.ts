@@ -38,8 +38,19 @@ export function movementSpan(frames:Frame[],index:number,target:Actor):Span{
  }
  return {start,end}
 }
-const same=(a:unknown,b:unknown)=>a===b||JSON.stringify(a)===JSON.stringify(b)
 const object=(o:unknown):o is Record<string,unknown>=>!!o&&typeof o==='object'&&!Array.isArray(o)
+// The same joint can differ in the last decimal places across JS engines.
+// Treating that as a manual edit would bake the sampled angle into its
+// own base pose, applying the track twice after a save or a cast change.
+function same(a:unknown,b:unknown):boolean{
+ if(a===b)return true
+ if(typeof a==='number'&&typeof b==='number')return Math.abs(a-b)<1e-8
+ if(Array.isArray(a))return Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>same(v,b[i]))
+ if(!object(a)||!object(b))return false
+ for(const key of Object.keys(a))if(!same(a[key],b[key]))return false
+ for(const key of Object.keys(b))if(!Object.hasOwn(a,key)&&b[key]!==undefined)return false
+ return true
+}
 // Restore only values that the last bake wrote and the artist left alone.
 // For example, a brow edit made in frame 8 survives muting an arm on 1..16.
 // Remaining changes are an adjustment of the underlying drawing.

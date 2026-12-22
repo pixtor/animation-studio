@@ -235,6 +235,27 @@ test('a saved clip can be reopened, muted, edited and flattened without cumulati
  assert.throws(()=>roundTrip(invalid))
 })
 
+test('a saved wrist with cross-engine rounding stays on its original path and keeps manual edits',()=>{
+ const a=castActor(format,'ilya',rig.action('ilya',rig.neutral('ilya',1),'sit',1))
+ const list:MotionTrack[]=[{motion:'tableBeat',side:'left',start:.18,end:.92},{motion:'point',side:'left'}]
+ const saved=roundTrip(previewMotion([frame(undefined,[a])],opt(a,0,list)).frames)
+ const original=role(saved[13])
+ const expected=produce(original,layer=>replaceActor(layer,'ivan'))
+ const live=structuredClone(saved)
+ const edited=role(live[13])
+ edited.rig!.u.la.fold+=1.2e-13
+ edited.rig!.u.fingers!.la!.j[0][0]+=1e-12
+ const check=previewMotion(live,opt(edited,23,list))
+ assert.equal(check.changed,0)
+ assert.deepEqual(role(check.frames[13]).movement!.base,original.movement!.base)
+ const next=produce(edited,layer=>replaceActor(layer,'ivan'))
+ assert.deepEqual(next,expected)
+ edited.rig!.q.browL+=.01
+ const muted=previewMotion(live,opt(edited,23,[]))
+ assert.equal(role(muted.frames[13]).rig!.u.la.fold,original.movement!.base.u.la.fold)
+ assert.equal(role(muted.frames[13]).rig!.q.browL,edited.rig!.q.browL)
+})
+
 test('custom finger bends and gestures outside the active arm are kept on rebuild',()=>{
  const a=castActor(format),f=frame(undefined,[a])
  const work=previewMotion([f],opt(a))
