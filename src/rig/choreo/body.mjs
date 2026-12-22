@@ -56,7 +56,7 @@ const face={
  'alpha-andrey':[79,67,229,88,18,90,19]
 }
 const yaw=[0,22.5,45,67.5,90,135,180,225,270,292.5,315,337.5]
-function facePoint(id,p,head,side,tag){
+export function facePoint(id,p,head,side,tag){
  const [width,ear,top,depth,back,eye,mouth]=face[id]
  const {u,q}=p
  const turn=yaw[q.turn]*rad

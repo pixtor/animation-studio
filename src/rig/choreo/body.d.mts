@@ -27,6 +27,8 @@ export type BodyCue={
 }
 export const bodySchema:z.ZodType<BodyCue>
 export const bodyPrompt:string
+export function facePoint(id:CharacterId,p:RigPose,head:RigPoint,side:number,
+ tag:'ear'|'otherEar'|'temple'|'forehead'|'crown'|'cheek'|'nose'|'mouth'|'chin'):RigPoint
 export function poseBody(
  api:Pick<RigApi,'resolve'|'setPin'|'gripPin'|'setFoot'>,
  id:CharacterId,
