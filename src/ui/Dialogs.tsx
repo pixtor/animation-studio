@@ -17,6 +17,7 @@ import type {Format,Project} from '../core/model'
 import {restDay} from '../core/restDay'
 import {podcastExample} from '../core/podcast'
 import {twoSlicesExample} from '../core/twoSlices'
+import {express} from '../core/examples/express'
 import {bounds,currentScene,addScene,between,change,copyScene,fit,insertSequence,modal,removeScene,reorderScene,selectedActor,ui,useEditor} from '../core/store'
 import {forgetProject,openSaved,savedProjects,switchProject} from '../core/persistence'
 import type {Saved} from '../core/persistence'
@@ -50,14 +51,15 @@ function NewDialog(){
   <footer><button type="button" className="ghost" onClick={close}>Отмена</button><button type="submit" className="primary"><Plus size={16}/>Создать</button></footer>
  </form></Dialog>
 }
-type ExampleItem={title:string;doc?:Project;poster?:[number,number];montage?:boolean;retry?:()=>void}
-function useVoicedExample(enabled:boolean,load:()=>Promise<Project>,title:string,poster:[number,number]):ExampleItem{
+type Poster=[number,number][]
+type ExampleItem={title:string;doc?:Project;poster:Poster;retry?:()=>void}
+function useExample(enabled:boolean,load:()=>Project|Promise<Project>,title:string,poster:Poster):ExampleItem{
  const [doc,setDoc]=useState<Project>()
  const [error,setError]=useState(false)
  useEffect(()=>{
    if(!enabled||doc||error)return
    let active=true
-   void load().then(p=>{if(active)setDoc(p)},()=>{if(active)setError(true)})
+   void Promise.resolve().then(()=>active?load():undefined).then(p=>{if(active)setDoc(p)},()=>{if(active)setError(true)})
    return ()=>{active=false}
  },[enabled,load,doc,error])
  return {title,doc,poster,retry:error?()=>setError(false):undefined}
@@ -71,10 +73,12 @@ function ProjectDialog(){
  const [tab,setTab]=useState<'cloud'|'local'|'examples'>(a.modal==='examples'?'examples':location.protocol==='file:'?'local':'cloud')
  const [watch,show]=useState<Project>()
  const reel=useMemo(()=>watch?.scenes.flatMap(scene=>scene.frames),[watch])
- const slices=useVoicedExample(tab==='examples',twoSlicesExample,'По два куска',[2,34])
- const podcast=useVoicedExample(tab==='examples',podcastExample,'Общение на подкасте',[0,18])
- const demos=useMemo<ExampleItem[]>(()=>tab==='examples'?[restDay(),example(),{...classicExample(),title:'Пробежка · готовые позы'}]
-   .map((doc,i)=>({doc,title:doc.title,montage:i===0})):[],[tab])
+ const examples=tab==='examples'
+ const elevator=useExample(examples,express,'Экспресс',[[0,16],[1,28],[4,10]])
+ const slices=useExample(examples,twoSlicesExample,'По два куска',[[2,34]])
+ const podcast=useExample(examples,podcastExample,'Общение на подкасте',[[0,18]])
+ const demos=useMemo<ExampleItem[]>(()=>examples?[restDay(),example(),{...classicExample(),title:'Пробежка · готовые позы'}]
+   .map((doc,i):ExampleItem=>({doc,title:doc.title,poster:i===0?[[0,20],[1,17],[5,18],[8,34]]:[[0,0]]})):[],[examples])
  const refresh=()=>savedProjects().then(setSaved).catch(()=>setError('Автосохранение в этом браузере недоступно. Скачивайте файлы проекта из меню.'))
  useEffect(()=>{void refresh()},[])
  function open(p:Project|string){
@@ -92,7 +96,7 @@ function ProjectDialog(){
    <button className="primary" disabled={busy} onClick={()=>open(watch)}>Открыть копию</button>
   </footer>
  </Dialog>
- return <Dialog title="Проекты и примеры" className="projects-dialog" close={close} busy={busy}>
+ return <Dialog title="Проекты и примеры" className={examples?'projects-dialog example-list':'projects-dialog'} close={close} busy={busy}>
  <div className="modal-body stack">
   {tab!=='examples'&&<><div className="two-fields">
    <button className="wide-btn" onClick={()=>modal('new')}><FilePlus2 size={16}/>Новый проект</button>
@@ -102,15 +106,13 @@ function ProjectDialog(){
   <Segment label="Проекты" value={tab} options={[[ 'cloud','Сервер'],['local','Устройство'],['examples','Примеры']]} onChange={setTab}/>
   {tab==='cloud'?<Cloud/>:tab==='examples'?<>
   <div className="projects-grid demos">
-  {[slices,podcast,...demos].map(({doc:d,title,montage,poster=[0,0],retry})=>!d?<div className="example-placeholder" role="status" key={title}>
+  {[elevator,slices,podcast,...demos].map(({doc:d,title,poster,retry})=>!d?<div className="example-placeholder" role="status" key={title}>
     <strong>{title}</strong>
-    {retry?<button onClick={retry}>Повторить загрузку</button>:<span>Загружаем реплики…</span>}
+    {retry?<button onClick={retry}>Повторить загрузку</button>:<span>Готовим пример…</span>}
   </div>:<div className="example-card" key={d.id}>
    <button onClick={()=>open(d)} aria-label={'Открыть пример «'+d.title+'»'}>
-   <div className={'poster'+(montage?' montage':'')}>
-   {montage?<>
-    {[ [0,20],[1,17],[5,18],[8,34] ].map(([s,f])=><Preview key={s} frame={d.scenes[s].frames[f]} format={d.format} media={d.media}/>)}
-   </>:<Preview frame={d.scenes[poster[0]].frames[poster[1]]} format={d.format} media={d.media}/>}
+   <div className="poster">
+    {poster.map(([s,f])=><Preview key={s+'-'+f} frame={d.scenes[s].frames[f]} format={d.format} media={d.media}/>)}
     <b>{timecode(totalTicks(d)/d.fps,true)}</b>
    </div>
    <span>{d.title}</span><small>{d.format} · {d.sounds.length?'Со звуком':'Без звука'}</small>
