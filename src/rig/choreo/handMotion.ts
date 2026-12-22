@@ -192,6 +192,13 @@ export function handMotion(actor: CharacterId, p: RigPose, k: Arm, q: Cue, memo:
   if (!weight) return p
   const base = p.u.fingers?.[k] ?? hand(actor, p, k)
   const target = poseAt(actor, p, k, q.id as Gesture, q.t, memo)
-  const fingers = { ...p.u.fingers, [k]: blendDigits(base, target, weight) }
+  const next = blendDigits(base, target, weight)
+  // Supinating from a table rest passes the thumb-side profile. Turn
+  // through the intermediate drawings while the elbow begins to lift.
+  if (q.id === 'offerPalm' && ((base.v === 8 && target.v === 4) || (base.v === 2 && target.v === 6))) {
+    const turn = Math.round(4 * unit(q.power) * smooth(q.t / 0.36) * (stay ? 1 : smooth((1 - q.t) / 0.36)))
+    next.v = ((base.v - 1 + (base.v === 8 ? turn : -turn) + 8) % 8) + 1
+  }
+  const fingers = { ...p.u.fingers, [k]: next }
   return { ...p, u: { ...p.u, fingers } }
 }

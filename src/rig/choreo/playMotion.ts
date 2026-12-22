@@ -234,6 +234,11 @@ function digits(actor:CharacterId,p:RigPose,k:Arm,q:Cue,memo:Memo){
   const a=shape(actor,p,k,pattern[i],memo),b=shape(actor,p,k,pattern[Math.min(3,i+1)],memo)
   sign=blendDigits(a,b,smooth((step-i-.34)/.58))
  }else sign=shape(actor,p,k,id,memo)
+ // On the desk an edge-on pointing finger hides all the folded fingers.
+ // Keep the dorsal view and the watch aligned while the index extends.
+ if(p.details?.support==='desk'&&(base.v===8||base.v===2)&&(id==='point'||id==='thumbsUp')){
+  sign={...sign,v:base.v}
+ }
  const hand=blendDigits(base,sign,weight)
  return {...p,u:{...p.u,fingers:{...p.u.fingers,[k]:hand}}}
 }

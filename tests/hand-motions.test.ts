@@ -82,10 +82,33 @@ test('desk gestures keep the back of each hand visible through taps and rolls on
             assert.deepEqual(tap.wrist, base.wrist)
             const next = tap.fingers.map((f) => f.points.at(-1)!)
             assert.ok(next[i][1] < tips[i][1] - 6, id + ' ' + motion + ' ' + i)
-            assert.deepEqual(next.filter((_, n) => n !== i), tips.filter((_, n) => n !== i))
+            assert.deepEqual(
+              next.filter((_, n) => n !== i),
+              tips.filter((_, n) => n !== i),
+            )
           }
         }
       }
+    }
+  }
+})
+
+test('a seated speaker points without switching to a profile and rolls through the offer and return', () => {
+  for (const [id, side, k, v] of [
+    ['emil', 'right', 'ra', 7],
+    ['ilya', 'left', 'la', 1],
+  ] as const) {
+    const clip = compileMotion(id, [
+      { motion: 'deskRest', side },
+      { motion: 'tableRest', side },
+    ])!
+    const rest = clip.sample(rig.action(id, rig.neutral(id, v), 'sit', 1), 0.5)
+    rest.details = { ...rest.details, support: 'desk' }
+    for (const motion of ['point', 'thumbsUp', 'offerPalm'] as const) {
+      const play = compileMotion(id, [{ motion, side }])!
+      const views = Array.from({ length: 18 }, (_, i) => rig.hand(id, play.sample(rest, i / 17), k).v)
+      const changes = views.filter((n, i) => n !== views[i - 1])
+      assert.deepEqual(changes, motion === 'offerPalm' ? [8, 1, 2, 3, 4, 3, 2, 1, 8] : [8])
     }
   }
 })
