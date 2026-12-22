@@ -1,0 +1,322 @@
+{
+  "ponderNod": {
+    "channel": "head",
+    "name": "Задумчиво кивнуть",
+    "hint": "Склонить голову набок, выдержать паузу и кивнуть",
+    "cyclic": true,
+    "keywords": "задуматься размышлять"
+  },
+  "recoilHead": {
+    "channel": "head",
+    "name": "Отшатнуться головой",
+    "hint": "Резко убрать подбородок назад и вернуться с отдачей",
+    "cyclic": true
+  },
+  "micLean": {
+    "channel": "head",
+    "name": "К микрофону",
+    "hint": "Подать шею к микрофону и опустить подбородок",
+    "directed": true,
+    "keywords": "подкаст интервью эфир"
+  },
+  "listenTilt": {
+    "channel": "head",
+    "name": "Прислушаться",
+    "hint": "Подставить ухо собеседнику, повернув лицо в другую сторону",
+    "directed": true
+  },
+  "chinUp": {
+    "channel": "head",
+    "name": "Вздернуть подбородок",
+    "hint": "Приподнять лицо и замереть"
+  },
+  "chinDown": {
+    "channel": "head",
+    "name": "Потупить голову",
+    "hint": "Опустить подбородок к груди"
+  },
+  "doubleTake": {
+    "channel": "head",
+    "name": "Переспросить взглядом",
+    "hint": "Обернуться, начать отворачиваться и резко посмотреть снова",
+    "cyclic": true,
+    "directed": true
+  },
+  "laughToss": {
+    "channel": "head",
+    "name": "Запрокинуться от смеха",
+    "hint": "Подбросить голову и качнуть её в такт смешкам",
+    "cyclic": true
+  },
+  "overShoulder": {
+    "channel": "head",
+    "name": "Через плечо",
+    "hint": "Повернуть голову к плечу и приподнять подбородок",
+    "directed": true
+  },
+  "scanRoom": {
+    "channel": "head",
+    "name": "Оглядеть комнату",
+    "hint": "Проверить оба края комнаты с остановкой в центре",
+    "cyclic": true,
+    "directed": true
+  },
+  "doubtRock": {
+    "channel": "head",
+    "name": "Засомневаться",
+    "hint": "Покачать головой с плеча на плечо, чуть втянув подбородок",
+    "cyclic": true,
+    "directed": true
+  },
+  "neckCircle": {
+    "channel": "head",
+    "name": "Размять шею",
+    "hint": "Провести подбородком дугу по груди от плеча к плечу",
+    "cyclic": true,
+    "directed": true
+  },
+  "duckHead": {
+    "channel": "head",
+    "name": "Пригнуться",
+    "hint": "Резко спрятать подбородок и осторожно поднять голову",
+    "cyclic": true
+  },
+  "beatHead": {
+    "channel": "head",
+    "name": "Отбить ритм",
+    "hint": "Отметить сильную долю подбородком, а слабую затылком",
+    "cyclic": true
+  },
+  "dodgeHead": {
+    "channel": "head",
+    "name": "Увернуться головой",
+    "hint": "Отвести шею вбок, сохраняя лицо перед собой",
+    "cyclic": true,
+    "directed": true
+  },
+  "dozeOff": {
+    "channel": "head",
+    "name": "Клюнуть носом",
+    "hint": "Медленно уронить голову и встрепенуться",
+    "cyclic": true,
+    "keywords": "заснуть сонливость"
+  },
+  "lostGaze": {
+    "channel": "eyes",
+    "name": "Растерянный взгляд",
+    "hint": "Перевести взгляд туда и обратно, замереть в недоумении",
+    "lane": "glance",
+    "keywords": "молчание недоумение ступор пауза"
+  },
+  "crossEyes": {
+    "channel": "eyes",
+    "name": "Взглянуть на кончик носа",
+    "hint": "Скосить глаза вниз и сфокусироваться вблизи",
+    "keywords": "переносица нос сведение зрачков",
+    "lane": "glance"
+  },
+  "phoneRead": {
+    "channel": "eyes",
+    "name": "Перечитать с телефона",
+    "hint": "Опустить взгляд, пробежать строку и вернуться к началу",
+    "lane": "glance",
+    "keywords": "смартфон экран сообщение"
+  },
+  "lookUp": {
+    "channel": "eyes",
+    "name": "Взглянуть вверх",
+    "hint": "Поднять зрачки к верхнему веку",
+    "lane": "glance"
+  },
+  "lookDown": {
+    "channel": "eyes",
+    "name": "Опустить взгляд",
+    "hint": "Перевести взгляд под ноги",
+    "lane": "glance"
+  },
+  "eyeRoll": {
+    "channel": "eyes",
+    "name": "Закатить глаза",
+    "hint": "Обвести взглядом верхнюю дугу от виска до виска",
+    "directed": true,
+    "lane": "glance"
+  },
+  "watchFly": {
+    "channel": "eyes",
+    "name": "Проследить за полётом",
+    "hint": "Проводить взглядом предмет по дуге с падением вниз",
+    "cyclic": true,
+    "directed": true,
+    "lane": "glance"
+  },
+  "checkTime": {
+    "channel": "eyes",
+    "name": "Взгляд на часы",
+    "hint": "Посмотреть по диагонали вниз и сфокусироваться вблизи",
+    "directed": true,
+    "lane": "glance"
+  },
+  "heavyLids": {
+    "channel": "eyes",
+    "name": "Тяжёлые веки",
+    "hint": "Веки медленно опускаются после попытки открыть глаза",
+    "lane": "blink",
+    "keywords": "сон усталость"
+  },
+  "squeezeEyes": {
+    "channel": "eyes",
+    "name": "Зажмуриться",
+    "hint": "Сжать веки до складок",
+    "lane": "blink",
+    "keywords": "зажмуриться испуг"
+  },
+  "wink": {
+    "channel": "eyes",
+    "name": "Подмигнуть",
+    "hint": "Закрыть один глаз, слегка прищурив второй",
+    "sided": true,
+    "lane": "blink"
+  },
+  "eyesWide": {
+    "channel": "eyes",
+    "name": "Распахнуть глаза",
+    "hint": "На миг прищуриться и широко открыть глаза",
+    "lane": "blink"
+  },
+  "laughEyes": {
+    "channel": "eyes",
+    "name": "Смеющиеся глаза",
+    "hint": "Свести веки в улыбчивые дуги",
+    "lane": "blink"
+  },
+  "flutterLids": {
+    "channel": "eyes",
+    "name": "Похлопать глазами",
+    "hint": "Дважды моргнуть с неполным открытием между хлопками",
+    "cyclic": true,
+    "lane": "blink"
+  },
+  "oneBrow": {
+    "channel": "brows",
+    "name": "Поднять одну бровь",
+    "hint": "Выгнуть одну бровь и опустить другую",
+    "sided": true,
+    "keywords": "скепсис недоверие"
+  },
+  "angryBrows": {
+    "channel": "brows",
+    "name": "Сердито свести брови",
+    "hint": "Опустить внутренние концы к переносице",
+    "keywords": "злость гнев"
+  },
+  "griefBrows": {
+    "channel": "brows",
+    "name": "Скорбные брови",
+    "hint": "Поднять внутренние концы домиком",
+    "keywords": "печаль грусть"
+  },
+  "confusedBrows": {
+    "channel": "brows",
+    "name": "Брови в замешательстве",
+    "hint": "Сменить удивление на недоверчивый излом бровей",
+    "sided": true
+  },
+  "browWave": {
+    "channel": "brows",
+    "name": "Волна бровями",
+    "hint": "Передать подъём от одной брови к другой",
+    "cyclic": true,
+    "sided": true
+  },
+  "browFlash": {
+    "channel": "brows",
+    "name": "Поприветствовать бровями",
+    "hint": "Вскинуть брови дугой и тут же распрямить",
+    "cyclic": true
+  },
+  "sternBrows": {
+    "channel": "brows",
+    "name": "Насупить брови",
+    "hint": "Сдвинуть обе брови вниз почти прямой линией"
+  },
+  "pleadBrows": {
+    "channel": "brows",
+    "name": "Умоляющие брови",
+    "hint": "Поднять обе брови дугами с тянущимися вверх уголками"
+  },
+  "chuckle": {
+    "channel": "mouth",
+    "name": "Рассмеяться",
+    "hint": "Открыть рот в улыбке, прерывая смех вдохами",
+    "cyclic": true,
+    "keywords": "смех хохот смешок"
+  },
+  "smirk": {
+    "channel": "mouth",
+    "name": "Усмехнуться",
+    "hint": "Потянуть один уголок губ вверх",
+    "sided": true,
+    "keywords": "ухмылка ирония"
+  },
+  "snarl": {
+    "channel": "mouth",
+    "name": "Оскалиться",
+    "hint": "Растянуть губы, обнажая стиснутые зубы"
+  },
+  "shout": {
+    "channel": "mouth",
+    "name": "Крикнуть",
+    "hint": "Разомкнуть губы и широко раскрыть рот на гласной",
+    "keywords": "крик ор"
+  },
+  "hesitate": {
+    "channel": "mouth",
+    "name": "Замяться",
+    "hint": "Приоткрыть рот, передумать и поджать губы"
+  },
+  "tongueOut": {
+    "channel": "mouth",
+    "name": "Показать язык",
+    "hint": "Открыть рот и показать язык между губами",
+    "keywords": "дразниться высунуть язык"
+  },
+  "pout": {
+    "channel": "mouth",
+    "name": "Надуть губы",
+    "hint": "Собрать губы трубочкой и опустить уголки"
+  },
+  "suppressLaugh": {
+    "channel": "mouth",
+    "name": "Сдержать смех",
+    "hint": "Сомкнуть губы, поднять щёки и едва сдержать улыбку"
+  },
+  "whistle": {
+    "channel": "mouth",
+    "name": "Свистнуть",
+    "hint": "Втянуть щёки и вытянуть губы для свиста"
+  },
+  "yawn": {
+    "channel": "mouth",
+    "name": "Зевнуть",
+    "hint": "Медленно открыть рот овалом и выдохнуть через суженные губы",
+    "cyclic": true
+  },
+  "quiverLip": {
+    "channel": "mouth",
+    "name": "Губы дрожат",
+    "hint": "Опустить уголки и задрожать нижней губой",
+    "cyclic": true
+  },
+  "grin": {
+    "channel": "mouth",
+    "name": "Улыбнуться во весь рот",
+    "hint": "Растянуть улыбку до щёк и показать зубы"
+  },
+  "sigh": {
+    "channel": "mouth",
+    "name": "Вздохнуть",
+    "hint": "Приоткрыть рот на вдохе и медленно выпустить воздух",
+    "cyclic": true,
+    "keywords": "вздох выдох"
+  }
+}
