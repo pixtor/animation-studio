@@ -416,6 +416,7 @@
   overflow: hidden;
 }
 .projects-grid .example-card button {
+  justify-content: flex-start;
   border: 0;
   border-radius: 0;
 }

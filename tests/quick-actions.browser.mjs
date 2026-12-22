@@ -99,7 +99,18 @@ try {
   await page.getByText('Илья · сцен 2, кадров 17', { exact: true }).waitFor()
   await page.keyboard.press('Control+z')
   await page.setViewportSize({ width: 320, height: 640 })
+  // Each voiced example loads independently. A failed line can be retried
+  // without closing the browser or replacing the user's current project.
+  const questionAudio = '**/two-slices/question.mp3'
+  await page.route(questionAudio, (route) => route.fulfill({ status: 503 }))
   await button('Примеры проектов').click()
+  await button('Повторить загрузку').waitFor()
+  await button('Смотреть пример «Общение на подкасте»').waitFor()
+  await page.unroute(questionAudio)
+  await button('Повторить загрузку').click()
+  await button('Смотреть пример «По два куска»').click()
+  await button('Приостановить пример').click()
+  await button('К примерам').click()
   await button('Смотреть пример «Пробежка на закате»').click()
   await button('Приостановить пример').click()
   await button('К примерам').click()
