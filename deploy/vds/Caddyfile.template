@@ -1,0 +1,40 @@
+{
+	admin off
+}
+
+https://@HOST@ {
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+	}
+
+	route {
+		@foreign {
+			header Origin *
+			not header Origin https://@HOST@
+		}
+		respond @foreign 403
+
+		@missing {
+			not method GET HEAD
+			not header Origin *
+		}
+		respond @missing 403
+
+		basic_auth {
+			studio @HASH@
+		}
+		encode zstd gzip
+		reverse_proxy studio:4891 {
+			header_up -Authorization
+			header_up -Cookie
+			header_up -Proxy-Authorization
+			# Only same-origin requests may be translated for the loopback server.
+			header_up Host 127.0.0.1:4891
+			header_up Origin http://127.0.0.1:4891
+			flush_interval 100ms
+		}
+	}
+}

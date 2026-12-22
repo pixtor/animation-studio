@@ -1,0 +1,90 @@
+name: slonyata-vds
+
+x-logs: &logs
+  driver: local
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  setup:
+    image: ${STUDIO_IMAGE:?Use studio.sh}
+    pull_policy: never
+    profiles: [tools]
+    command: ["node", "/opt/setup.mjs"]
+    user: "0:0"
+    network_mode: none
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE]
+    volumes:
+      - ./setup.mjs:/opt/setup.mjs:ro
+      - ./settings.enc:/opt/settings.enc:ro
+      - admin:/keys/admin
+      - credentials:/keys/db
+      - settings:/keys/studio
+    logging: *logs
+
+  db:
+    image: ${POSTGRES_IMAGE:?Use studio.sh}
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: studio
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/admin/password
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - credentials:/run/db-key:ro
+      - admin:/run/admin:ro
+      - ./db-init.sh:/docker-entrypoint-initdb.d/10-studio.sh:ro
+    networks: [private]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "studio", "-d", "studio"]
+      interval: 3s
+      timeout: 4s
+      retries: 30
+    stop_grace_period: 60s
+    logging: *logs
+
+  studio:
+    image: ${STUDIO_IMAGE:?Use studio.sh}
+    pull_policy: never
+    init: true
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      STUDIO_CONFIG_FILE: /run/private/settings
+      STUDIO_DB_PASSWORD_FILE: /run/db-key/password
+      STUDIO_CONTAINER: "1"
+    volumes:
+      - credentials:/run/db-key:ro
+      - settings:/run/private:ro
+    networks: [private, default]
+    ports:
+      - "127.0.0.1:${STUDIO_PORT:-8080}:4891"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4891/api/status').then(async r=>process.exit(r.ok&&(await r.json()).database==='PostgreSQL'?0:1)).catch(()=>process.exit(1))"]
+      interval: 12s
+      timeout: 5s
+      start_period: 10s
+      retries: 5
+    stop_grace_period: 60s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    logging: *logs
+
+networks:
+  private:
+    internal: true
+volumes:
+  settings:
+  admin:
+  credentials:
+  postgres:
