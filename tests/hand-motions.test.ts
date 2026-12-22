@@ -57,6 +57,39 @@ test('five visible digit chains render different trajectories across all gesture
   assert.equal(rendered.size, ids.length)
 })
 
+test('desk gestures keep the back of each hand visible through taps and rolls on both sides', () => {
+  for (const { id } of rig.characters) {
+    for (const view of [1, 7]) {
+      for (const side of ['left', 'right'] as const) {
+        const k = side === 'left' ? 'la' : 'ra'
+        const p = rig.action(id, rig.neutral(id, view), 'sit', 1)
+        const rest = compileMotion(id, [
+          { motion: 'deskRest', side },
+          { motion: 'tableRest', side },
+        ])!.sample(p, 0.5)
+        const h = rig.hand(id, rest, k)
+        assert.equal(h.v, (view === 7) === (k === 'ra') ? 8 : 2)
+        const base = rig.resolve(id, rest).hands[k]!
+        const tips = base.fingers.map((f) => f.points.at(-1)!)
+        const spread = tips.slice(0, 4).map((pt) => pt[1])
+        assert.ok(Math.max(...spread) - Math.min(...spread) > 20, id + ' ' + k)
+        for (const motion of ['tableTap', 'fingerDrum'] as const) {
+          const track = compileMotion(id, [{ motion, side }])!
+          for (let i = 0; i < (motion === 'tableTap' ? 1 : 4); i++) {
+            const raised = track.sample(rest, motion === 'tableTap' ? 0.32 : 0.65 - i * 0.13)
+            const tap = rig.resolve(id, raised).hands[k]!
+            assert.equal(tap.q.v, h.v)
+            assert.deepEqual(tap.wrist, base.wrist)
+            const next = tap.fingers.map((f) => f.points.at(-1)!)
+            assert.ok(next[i][1] < tips[i][1] - 6, id + ' ' + motion + ' ' + i)
+            assert.deepEqual(next.filter((_, n) => n !== i), tips.filter((_, n) => n !== i))
+          }
+        }
+      }
+    }
+  }
+})
+
 test('two index taps lift away from a horizontal surface on either side of the elbow', () => {
   for (const side of ['left', 'right'] as const)
     for (const angle of [0, 180]) {

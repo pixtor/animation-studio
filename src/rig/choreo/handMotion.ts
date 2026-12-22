@@ -54,17 +54,19 @@ function poseAt(actor: CharacterId, p: RigPose, k: Arm, id: Gesture, t: number, 
     case 'tableRest':
     case 'tableTap':
     case 'fingerDrum': {
-      const rest = shape('Ладонь', downEdge(), [10, 12, 10, 8, 28], 16)
+      // The camera sees the top of the desk. Use the dorsal neighbour of
+      // each profile so the fingers stay distinct and the palm faces down.
+      const rest = shape('Свободная кисть', downEdge() === 3 ? 2 : 8, [12, 14, 15, 17, 40], 12)
       if (id === 'tableRest') return keys([0.15, shape('Свободная кисть', rest.v)], [0.48, rest])
       if (id === 'tableTap') {
         const lift = Math.max(pulse(0.32, 0.115), pulse(0.62, 0.115))
-        return joint(rest, 0, -39 * lift, -9 * lift)
+        return joint(rest, 0, -19 * lift, -18 * lift, -6 * lift)
       }
       return {
         ...rest,
         j: rest.j.map((r, i) => {
           const lift = pulse(0.65 - 0.13 * i, 0.12)
-          return i === 4 ? r : [-34 * lift, -10 * lift, 0]
+          return i === 4 ? r : [-19 * lift, -20 * lift, -6 * lift]
         }),
       }
     }
