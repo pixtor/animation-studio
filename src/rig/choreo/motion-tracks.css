@@ -85,7 +85,8 @@
 .mt-editor .mt-label{padding-left:0}
 .mt-editor .mt-title svg,.mt-editor .mt-add svg{flex-shrink:0}
 @media (max-width:720px){
- .mt-sheet,.mt-shelf{max-height:none;overflow:visible}
+ .mt-sheet{max-height:none;overflow:visible}
+ .mt-shelf{max-height:clamp(170px,35dvh,290px);overscroll-behavior:auto}
  .mt-editor .mt-axis{position:static}
  .mt-editor .mt-bar i{width:17px}
  .mt-editor .mt-bed{height:34px}

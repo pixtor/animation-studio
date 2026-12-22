@@ -10,7 +10,7 @@ import {characters} from '../index'
 import {skeleton} from './previewSkeleton'
 import {movementSpan,previewMotion} from './editMotion'
 import type {MotionTrack} from './motions.mjs'
-import {tracks as tracksSchema,trackIssue,motions,channelNames} from './motions.mjs'
+import {tracks as tracksSchema,trackIssue,motions,groupNames} from './motions.mjs'
 import {MotionTracks} from './MotionTracks'
 import './motion-dialog.css'
 
@@ -167,7 +167,7 @@ export function MotionDialog(){
     <label>Герой<select value={actor.id} onChange={e=>pick(e.target.value)}>
      {actors.map((a,i)=><option key={a.id} value={a.id}>{a.name}{actors.filter(b=>b.name===a.name).length>1?' · слой '+(i+1):''}</option>)}
     </select></label>
-    <small>{motions.length} движений · {Object.keys(channelNames).length} частей тела</small>
+    <small>{motions.length} движений · {Object.keys(groupNames).length} разделов</small>
    </div>
    <EditActor key={actor.id} actor={actor} project={state}/>
   </>:<div className="modal-body stack">

@@ -1,7 +1,7 @@
 import {poseBody} from './body.mjs'
 import type {CharacterId,RigPose,HandConfig,RigBone} from '../types'
 import * as rig from '../index'
-import {activeTracks,motionInfo,lane,trackIssue} from './motions.mjs'
+import {activeTracks,motionInfo,lane,sharesLane,trackIssue} from './motions.mjs'
 import type {MotionTrack,MotionChannel,MotionId} from './motions.mjs'
 import {clamp} from '../../core/model'
 import {smooth,mix,unit,warn,cached,sin,cycleWeight,blendBone,blendDigits,direction} from './motionMath'
@@ -12,14 +12,16 @@ import {armMotion} from './armMotion'
 import armMotions from './armMotions.json'
 import {legMotion} from './legMotion'
 import {torsoMotion} from './torsoMotion'
+import {prepareProp,propMotion} from './propMotion'
 
 const order:MotionChannel[]=['legs','torso','head','arm','hand','eyes','brows','mouth']
-type Clip={source:MotionTrack;start:number;end:number;group:string;channel:MotionChannel;finish:number}
+type Clip={source:MotionTrack;start:number;end:number;group:string;channel:MotionChannel;finish:number;cut:boolean}
 function cue(c:Clip,at:number,notes:string[]): Cue|undefined{
  const clip=c.source, id=clip.motion, repeat=clip.repeat??1
- if(at<c.start || at>c.finish)return
- // Endpoints are the unmodified drawing unless this is a held shape.
- if(at===c.start||at===c.end&&(!clip.hold||motionInfo[id].cyclic))return
+ if(at<c.start||at>c.finish||c.cut&&at===c.finish)return
+ // At rest an object is already in the hand. It stays there at the seam
+ // between repeats, including the first and last frames of the clip.
+ if(!motionInfo[id].prop&&(at===c.start||at===c.end&&(!clip.hold||motionInfo[id].cyclic)))return
  const phase=unit((at-c.start)/(c.end-c.start))
  const pos=phase*repeat
  const t=phase===1?1:pos-Math.floor(pos)
@@ -39,14 +41,18 @@ export function compileMotion(actor:CharacterId,list?:MotionTrack[],notes:string
  if(issue)throw Error(issue)
  const clips:Clip[]=tracks.map(source=>{
    const start=source.start??0,end=source.end??1,group=lane(source)
+   const next=tracks.filter(o=>sharesLane(o,source)&&(o.start??0)>=end).sort((a,b)=>a.start!-b.start!)[0]
+   // A change of grip must release both lanes before another object or a
+   // free hand is sampled. Adjacent clips with the same object can blend.
+   const changeGrip=!!next&&motionInfo[source.motion].prop!==motionInfo[next.motion].prop
    let finish=end
    if(source.hold&&!motionInfo[source.motion].cyclic){
      // Ease straight from a held shape into its successor rather than
      // snapping through the rest pose between two adjacent gestures.
-     const next=tracks.filter(o=>lane(o)===group&&(o.start??0)>=end).sort((a,b)=>a.start!-b.start!)[0]
-     finish=next?next.start!+((next.end??1)-next.start!)*.31/(next.repeat??1):1
+     finish=!next?1:changeGrip?next.start!:next.start!+((next.end??1)-next.start!)*.31/(next.repeat??1)
    }
-   return {source,group,start,end,finish,channel:motionInfo[source.motion].channel}
+   const cut=finish===next?.start
+   return {source,group,start,end,finish,cut,channel:motionInfo[source.motion].channel}
  }).sort((a,b)=>order.indexOf(a.channel)-order.indexOf(b.channel)||a.group.localeCompare(b.group)||a.start-b.start)
  const memo=new Map<string,RigPose[]>()
  return {
@@ -54,9 +60,13 @@ export function compileMotion(actor:CharacterId,list?:MotionTrack[],notes:string
     for(const c of clips)if((c.end-c.start)*(count-1)/(c.source.repeat??1)<2)
       warn(notes,'Для «'+motionInfo[c.source.motion].name+'» мало кадров. Увеличьте длительность или уменьшите число повторов.')
   },
-  sample(pose:RigPose,at:number){
+  sample(pose:RigPose,at:number,afterBeat=false){
     let out=pose
     for(const c of clips){
+      // Automatic grips belong to this clip. The last displayed frame still
+      // includes its object, but the next beat starts with the original hand.
+      const m=motionInfo[c.source.motion]
+      if(afterBeat&&m.prop&&(!c.source.hold||m.cyclic))continue
       const params=cue(c,at,notes)
       if(!params)continue
       out=perform(actor,out,c.channel,params,memo)
@@ -142,6 +152,15 @@ function arm(actor:CharacterId,p:RigPose,k:Arm,q:Cue,memo:Memo){
  if(p.u.pushup||p.u.pair||base.pin){
   warn(notes,(k==='la'?'Левая':'Правая')+' рука закреплена. Освободите её для движения.')
   return p
+ }
+ const {prop}=motionInfo[id]
+ if(prop){
+  const h=rig.hand(actor,p,k)
+  if(h.flat||h.pin||h.prop&&h.prop!==prop){
+    warn(notes,(k==='la'?'Левая':'Правая')+' кисть занята. Освободите её для движения «'+motionInfo[id].name+'».')
+    return p
+  }
+  return propMotion(actor,h.prop?p:prepareProp(actor,p,k,id),k,q,memo)
  }
  if(Object.hasOwn(armMotions,id))return armMotion(actor,p,k,q,memo)
  if(!weight)return p

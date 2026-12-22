@@ -1,11 +1,11 @@
 import dictionary from '../src/rig/plan.json' with {type:'json'}
 import {handsPrompt} from '../src/rig/choreo/hands.mjs'
 import {bodyPrompt} from '../src/rig/choreo/body.mjs'
-import {motions,channelNames,trackLimit} from '../src/rig/choreo/motions.mjs'
+import {motions,groupNames,trackLimit} from '../src/rig/choreo/motions.mjs'
 import {motionIntent} from '../src/rig/choreo/motionIntent.mjs'
 
 const canTrack=b=>!b.free&&b.mode!=='pose'
-const catalog=Object.entries(channelNames).map(([id,name])=>name+' — '+motions.filter(m=>m.channel===id).map(m=>m.id+'='+m.name).join(', ')).join('. ')
+const catalog=Object.entries(groupNames).map(([id,name])=>name+' — '+motions.filter(m=>m.group===id).map(m=>m.id+'='+m.name).join(', ')).join('. ')
 function motionRules(brief,role=false){
  if(!canTrack(brief))return []
  const field=role?'motions':'tracks'
@@ -14,6 +14,7 @@ function motionRules(brief,role=false){
   'Для каждого исполнителя можно комбинировать независимые движения. Внутри '+(role?'строки {beat,keys,motions}':'его такта, в том числе в parallel')+' используй поле '+field+' — массив от 1 до '+trackLimit+' объектов {motion,side?,start?,end?,repeat?,strength?,hold?}. Обязателен только motion, строго из каталога. '+catalog+'.',
   'start и end — доли такта от 0 до 1, по умолчанию 0 и 1. start<end. repeat — от 1 до 8 циклов, strength — сила от 0.1 до 1.25, по умолчанию 1. Оставляй хотя бы 0.4 секунды на повтор, для fingerPlay от 1.5 с. hold:true сохраняет итоговую позу до следующего движения на той же дорожке. Для циклов hold не нужен.',
   'side = right или left, для руки и кисти это МОЯ сторона, для взгляда, наклона и поворота — сторона экрана. По умолчанию right. Рука управляет плечом и локтем, кисть управляет пальцами. Одинаковая сторона связывает их. В одно время допустимо по одному движению на каждую руку, каждую кисть, ноги, корпус, голову, взгляд, веки, брови и рот. Внутри одной дорожки отрезки не пересекаются.',
+  'Движения с предметом занимают одновременно руку и кисть с одной стороны. Нужный предмет уже в руке от начала до конца движения. Не дублируй хват в keys. Например, phoneCheck можно продолжить showScreen той же рукой. Для микрофона на стойке в подкасте используй micLean. micSpeak даёт герою ручной микрофон.',
   'Дорожки накладываются после базового action и keys. Не задавай одним суставам конкурирующие ключи, не открывай занятую предметом кисть и не двигай закреплённые опоры. Для перемещения по экрану используй walk или run, для шага на месте march или jog. Во время реплики рот следует тексту. Будь экономен в сопутствующих движениях. Пример сочетания '+field+' '+JSON.stringify([{motion:'reach',side:'left',start:.05,end:.9},{motion:'point',side:'left',start:.21,end:.82}])+'. Подбирай действия по сценарию.',
   ...(intent.signs?['Для распальцовки '+(intent.together?'каждому из двух участников':'действующему герою')+' нужна fingerPlay или смена хотя бы двух разных форм пальцев. '+(intent.onlyDigits?'Оставь руку неподвижной, работай только пальцами.':'Добавь дорожку движения той же руки, например raise, или body.ra либо body.la. Подъём руки начинается раньше знаков. У двух актёров сдвинь акценты по времени.')]:[])
  ]

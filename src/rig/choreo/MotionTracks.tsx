@@ -3,8 +3,8 @@ import type {PointerEvent} from 'react'
 import {ArrowLeftRight,ChevronDown,ChevronUp,Copy,Eye,EyeOff,Layers3,Plus,Search,Trash2,X} from 'lucide-react'
 import {clamp,round} from '../../core/model'
 import {Icon,NumberField,Range} from '../../ui/Atoms'
-import {channelNames,lane,laneName,motions,motionInfo,trackIssue,trackLimit} from './motions.mjs'
-import type {MotionChannel,MotionId,MotionSide,MotionTrack} from './motions.mjs'
+import {groupNames,sharesLane,laneName,motions,motionInfo,trackIssue,trackLimit} from './motions.mjs'
+import type {MotionGroup,MotionId,MotionSide,MotionTrack} from './motions.mjs'
 import './motion-tracks.css'
 
 type Props={
@@ -17,10 +17,10 @@ type Props={
 }
 const pos=(n:number)=>round(n*100)+'%'
 const middle=(t:MotionTrack)=>((t.start??0)+(t.end??1))/2
-const channels=Object.keys(channelNames) as MotionChannel[]
+const groups=Object.keys(groupNames) as MotionGroup[]
 const format=(v:number)=>String(round(v,100)).replace('.',',')
 const freeSlot=(list:MotionTrack[],track:MotionTrack)=>{
- const others=list.filter(t=>lane(t)===lane(track)&&!t.muted).sort((a,b)=>(a.start??0)-(b.start??0))
+ const others=list.filter(t=>!t.muted&&sharesLane(t,track)).sort((a,b)=>(a.start??0)-(b.start??0))
  let left=0,from=0,to=0
  for(const t of others){
    if((t.start??0)-left>to-from){from=left;to=t.start??0}
@@ -33,12 +33,12 @@ type Drag={index:number;edge:number;x:number;pixels:number;start:number;end:numb
 
 function Library({add,close}:{add:(motion:MotionId)=>void;close:()=>void}){
  const [filter,search]=useState('')
- const [group,select]=useState<MotionChannel>()
+ const [group,select]=useState<MotionGroup>()
  const normalize=(text:string)=>text.toLowerCase().replaceAll('ё','е')
  const words=normalize(filter.trim()).split(/\s+/)
  const matches=motions.filter(t=>{
-   if(group&&t.channel!==group)return false
-   const text=normalize([t.name,channelNames[t.channel],t.hint,t.keywords,t.id].join(' '))
+   if(group&&t.group!==group)return false
+   const text=normalize([t.name,groupNames[t.group],t.hint,t.keywords,t.id].join(' '))
    return words.every(word=>text.includes(word))
  })
  return <div className="mt-library">
@@ -47,11 +47,11 @@ function Library({add,close}:{add:(motion:MotionId)=>void;close:()=>void}){
   </div>
   <div className="mt-tabs">
    <button type="button" aria-pressed={!group} onClick={()=>select(undefined)}>Все {motions.length}</button>
-   {channels.map(id=><button type="button" aria-pressed={group===id} key={id} onClick={()=>select(id)}>{channelNames[id]}</button>)}
+   {groups.map(id=><button type="button" aria-pressed={group===id} key={id} onClick={()=>select(id)}>{groupNames[id]}</button>)}
   </div>
   <div className="mt-shelf">
    {matches.map(m=><button type="button" data-channel={m.channel} key={m.id} onClick={()=>add(m.id)} title={m.hint} aria-label={'Добавить движение «'+m.name+'»'}>
-    <i/><span>{m.name}<small>{channelNames[m.channel]}</small></span><Plus size={14}/>
+    <i/><span>{m.name}<small>{groupNames[m.group]}</small></span><Plus size={14}/>
    </button>)}
    {!matches.length&&<small>Попробуйте другое название или категорию.</small>}
   </div>
@@ -164,7 +164,7 @@ export function MotionTracks({value:list,update,seconds:duration,jump,embedded=f
        const motion=e.target.value as MotionId
        change(active,{motion,hold:motionInfo[motion].cyclic?false:t.hold})
       }}>
-       {motions.filter(el=>el.channel===m.channel).map(el=><option key={el.id} value={el.id}>{el.name}</option>)}
+       {motions.filter(el=>el.group===m.group).map(el=><option key={el.id} value={el.id}>{el.name}</option>)}
       </select>
       {(m.channel==='arm'||m.channel==='hand')&&<Icon icon={Copy} label="Дублировать на другую сторону" disabled={full} size={16} onClick={()=>append(m.id,t)}/>}
       <Icon icon={Trash2} label={'Удалить движение · '+m.name} size={16} onClick={()=>{

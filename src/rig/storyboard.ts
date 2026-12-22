@@ -136,7 +136,7 @@ function overlay(base:Actor,target:Actor,keys:PoseKey[],t:number){
 }
 
 type Stage=ReturnType<typeof stage>
-type ActorMove={index:number;sample:(t:number)=>Actor;keyCount:number;setTiming:(count:number)=>PoseKey[]|undefined}
+type ActorMove={index:number;sample:(t:number)=>Actor;after:(last:Actor)=>Actor;keyCount:number;setTiming:(count:number)=>PoseKey[]|undefined}
 const upperActions=new Set<Performance['action']>(['phone','drink','curl','hold','wave','point','like'])
 const mouthFields=['jaw','smile','smirk','wide','mouth','voice','tongue','teeth'] as const
 const overlaySpeech=(p:RigPose,spoken:RigPose)=>{
@@ -233,6 +233,11 @@ export function buildScene(plan:StoryPlan,{format,fps,summer=[],subtitles=true,s
     track=frameKeys(beat.keys,count,notes)
     keys=track?.length?compileKeys(held,track,bg,format,notes):undefined
     return track
+  },after(last){
+    if(!last.movement)return last
+    const root=last.movement.base
+    const rig=animation?.sample(root,1,true)??root
+    return {...last,rig,movement:undefined}
   },sample(t:number){
     let a:Actor=held
     const key=keys?.(t)
@@ -322,8 +327,7 @@ export function buildScene(plan:StoryPlan,{format,fps,summer=[],subtitles=true,s
     if(j===count-1){
      viewpoint=cameraKey
      for(const m of moves){
-       const last=world[m.index]
-       actors[m.index]=last.movement?{...last,movement:undefined}:last
+       actors[m.index]=m.after(world[m.index])
      }
     }
   }

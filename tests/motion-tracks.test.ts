@@ -40,8 +40,10 @@ test('all motions are shared by all characters and directions, support stays fix
   const original=structuredClone(p)
   for(const motion of motions){
    const sample=compileMotion(actor,[{motion:motion.id,side}])!
-   assert.deepEqual(sample.sample(p,0),p)
-   assert.deepEqual(sample.sample(p,1),p)
+   const first=sample.sample(p,0)
+   if(motion.prop)assert.equal(rig.hand(actor,first,side==='left'?'la':'ra').prop,motion.prop)
+   else assert.deepEqual(first,p)
+   assert.deepEqual(sample.sample(p,1),first)
    const q=sample.sample(p,motion.id==='shake'||motion.id==='sway'?.25:.5)
    const name=actor+' / '+view+' / '+motion.id
    assert.equal(q.view,view,name)
@@ -79,6 +81,45 @@ test('one timeline admits distinct sides and channels, rejects unsafe or overlap
  }
  assert.ok(!tracks.safeParse(Array(trackLimit+1).fill({motion:'wave',muted:true})).success)
  assert.throws(()=>compileMotion('emil',[{motion:'wave'},{motion:'salute'}]),/пересекаются/)
+})
+
+test('a prop reserves a single grip, respects manual objects and releases the hand on the next cut',()=>{
+ const p=rig.neutral(id,7)
+ for(const motion of ['wave','fist'] as const){
+   assert.ok(trackIssue([{motion:'micSpeak'},{motion}]))
+   assert.equal(trackIssue([{motion:'micSpeak'},{motion,side:'left'}]),'')
+   assert.equal(trackIssue([{motion:'micSpeak',muted:true},{motion}]),'')
+ }
+ const set:MotionTrack[]=[{motion:'phoneCall',start:.1,end:.3,hold:true},{motion:'micSpeak',start:.5,end:.6,hold:true},{motion:'peace',start:.8}]
+ const sample=compileMotion(id,set)!
+ for(const [at,item] of [[0,0],[.1,10],[.4,10],[.5,18],[.79,18],[.8,0],[1,0]]){
+   const a=sample.sample(p,at)
+   assert.equal(rig.hand(id,a,'ra').prop,item)
+   assert.deepEqual(a,point(p,at,set.slice().reverse()))
+ }
+ const mug=rig.setHand(id,p,'ra',{prop:3,v:4}),notes:string[]=[]
+ const wrong=compileMotion(id,[{motion:'bottleSip'}],notes)!
+ assert.deepEqual(wrong.sample(mug,.5),mug)
+ assert.match(notes.join(),/кисть занята/)
+ const repeat=compileMotion(id,[{motion:'mugToast',repeat:2}])!
+ for(const t of [0,.5,1])assert.deepEqual(repeat.sample(mug,t),mug)
+ assert.notDeepEqual(repeat.sample(mug,.25),mug)
+ const a=castActor(format,id,p)
+ const saved=roundTrip(previewMotion([frame(undefined,[a])],opt(a,0,[{motion:'bottleSip'}])).frames)
+ for(const f of saved)assert.equal(rig.hand(id,role(f).rig!,'ra').prop,4)
+ const muted=previewMotion(saved,opt(role(saved[10]),23,[{motion:'bottleSip',muted:true}]))
+ for(const f of muted.frames)assert.deepEqual(role(f).rig!.u,p.u)
+ const make=(hold:boolean)=>build(
+  {actor:id,action:'pose',seconds:1,tracks:[{motion:'micSpeak',hold},{motion:'peace',side:'left',hold:true}]},
+  {actor:id,action:'pose',seconds:1}
+ )
+ for(const hold of [true,false]){
+   const scene=make(hold)
+   assert.equal(rig.hand(id,role(scene.frames[11]).rig!,'ra').prop,18)
+   const next=role(scene.frames.at(-1)!).rig!
+   assert.equal(rig.hand(id,next,'ra').prop,hold?18:0)
+   assert.equal(rig.hand(id,next,'la').p,'2')
+ }
 })
 
 test('right hand, left hand, pose and facial channels survive independent mutes, holds and repeats',()=>{

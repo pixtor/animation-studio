@@ -4,6 +4,7 @@ import hand from './handMotions.json' with {type:'json'}
 import arm from './armMotions.json' with {type:'json'}
 import leg from './legMotions.json' with {type:'json'}
 import torso from './torsoMotions.json' with {type:'json'}
+import props from './propMotions.json' with {type:'json'}
 import {z} from 'zod'
 
 // Shared by the editor, the director and the headless renderer. No rig data or
@@ -13,9 +14,10 @@ export const channelNames = {
  eyes:'Глаза', brows:'Брови', mouth:'Рот'
 }
 
-const catalogs=[base,face,hand,arm,leg,torso]
+export const groupNames={...channelNames,props:'Предметы'}
+const catalogs=[base,face,hand,arm,leg,torso,props]
 export const motions=catalogs.flatMap(source=>Object.entries(source).map(([id,m])=>({
- ...m,id,digits:m.channel==='hand',sided:m.channel==='arm'||m.channel==='hand'||!!m.sided,
+ ...m,id,group:m.group??m.channel,digits:m.channel==='hand',sided:m.channel==='arm'||m.channel==='hand'||!!m.sided,
  directed:!!m.directed,cyclic:!!m.cyclic,keywords:m.keywords??''
 })))
 export const motionInfo=Object.fromEntries(motions.map(m=>[m.id,m]))
@@ -27,6 +29,10 @@ export const lane=t=>{
  if(m.channel==='eyes')return m.lane
  return m.channel
 }
+// A gesture made with an object controls both the elbow and the grip.
+// The other side and all facial channels are still independent.
+export const lanes=t=>motionInfo[t.motion].prop?[lane(t),'hand.'+(t.side??'right')]:[lane(t)]
+export const sharesLane=(a,b)=>lanes(a).some(l=>lanes(b).includes(l))
 export const laneName=t=>{
  const m=motionInfo[t.motion]
  const left=t.side==='left'
@@ -47,7 +53,7 @@ export function trackIssue(list){
  for(let i=0;i<current.length;i++){
   const t=current[i]
   for(const other of current.slice(i+1)){
-   if(lane(other)===lane(t)&&(t.start??0)<(other.end??1)&&(t.end??1)>(other.start??0)){
+   if(sharesLane(other,t)&&(t.start??0)<(other.end??1)&&(t.end??1)>(other.start??0)){
     return laneName(t)+' — движения «'+motionInfo[t.motion].name+'» и «'+motionInfo[other.motion].name+'» пересекаются. Разведите их по времени или выключите одно из них.'
    }
   }
