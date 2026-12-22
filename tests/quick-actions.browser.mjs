@@ -174,16 +174,17 @@ try {
     )
   }
   await button('Заменить во всех сценах').click()
-  await button('Влад').click()
-  await page.getByText('Влад · сцен 5, кадров 168', { exact: true }).waitFor()
+  await button('Аскар').click()
+  await page.getByText('Аскар · сцен 5, кадров 168', { exact: true }).waitFor()
   const recast = JSON.parse(gunzipSync(await download('Проект', false)).toString())
   assert.deepEqual(recast.sounds, doc.sounds)
   assert.deepEqual(recast.media, doc.media)
   for (const [i, shot] of recast.scenes.entries()) {
     for (const [j, frame] of shot.frames.entries()) {
       const before = doc.scenes[i].frames[j].layers
-      const guest = frame.layers.find((l) => l.kind === 'actor' && l.character === 'vlad')
-      assert.equal(guest.movement.actor, 'vlad')
+      const guest = frame.layers.find((l) => l.kind === 'actor' && l.character === 'askar')
+      assert.equal(guest.movement.actor, 'askar')
+      assert.deepEqual(guest.armsOver, before.find((l) => l.id === guest.id).armsOver)
       assert.deepEqual(guest.movement.tracks, before.find((l) => l.id === guest.id).movement.tracks)
       assert.deepEqual(
         frame.layers.filter((l) => l.id !== guest.id),
