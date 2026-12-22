@@ -52,6 +52,7 @@ const face={
  ivan:[136,98,296,127,64,129,33],
  andrey:[92,75,257,93,27,97,15],
  timur:[76,58,227,81,19,78,17],
+ koresh:[76,58,227,81,19,78,17],
  vlad:[71,62,205,69,27,86,30],
  askar:[70,84,241,80,12,102,46],
  'alpha-andrey':[79,67,229,88,18,90,19]
@@ -82,7 +83,7 @@ function targetAt(id,p,d,k,to){
  const a=right?'ra':'la',o=right?'la':'ra'
  const l=right?'rl':'ll',r=right?'ll':'rl'
  const front=-Math.sin(p.view*Math.PI/4)
- const depth={emil:69,ilya:58,ivan:84,andrey:71,timur:69,vlad:96,askar:69,'alpha-andrey':76}[id]
+ const depth={emil:69,ilya:58,ivan:84,andrey:71,timur:69,koresh:69,vlad:96,askar:69,'alpha-andrey':76}[id]
  const lean=p.u.hip+p.u.waist+p.u.chest
  const chest=point(lerp(middle(b.la.s,b.ra.s),body.waist,.39),front*depth,0,lean)
  switch(to){

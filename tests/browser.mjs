@@ -604,7 +604,7 @@ async function castEditor(browser, url) {
     }
   }
   await page.setViewportSize({ width: 320, height: 640 })
-  for (const name of ['Эмиль', 'Тимур']) {
+  for (const name of ['Эмиль', 'Тимер']) {
     await page.locator('[data-pane="actor"]').tap()
     await visibleHeader(page)
     await button(page, 'Добавить персонажа').tap()
@@ -631,7 +631,7 @@ async function castEditor(browser, url) {
   await page.locator('[data-pane="layers"]').tap()
   const reference = await rendered(page),
     absent = []
-  for (const name of ['Иван', 'Эмиль', 'Тимур']) {
+  for (const name of ['Иван', 'Эмиль', 'Тимер']) {
     const row = page
       .locator('.layer-row')
       .filter({ has: page.locator('.layer-label', { hasText: name }) })

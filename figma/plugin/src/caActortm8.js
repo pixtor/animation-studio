@@ -1,6 +1,7 @@
-function tmBody(view=0,solution=null,opt={}){
+function timerBody(view,solution,opt){return tmBody(view,solution,opt,timerHead)}
+function tmBody(view=0,solution=null,opt={},head=tmHead){
  const V=ilView(view),sol=solution||skKinematics(tmMeta(view),skNeutral(view)),m=tmAttachments(view,sol,opt)
- const hair=ilOn(tmHead(opt.headView==null?view:opt.headView,opt.face||{}),p=>ilProj(m.face,p),1/tmK)
+ const hair=ilOn(head(opt.headView==null?view:opt.headView,opt.face||{}),p=>ilProj(m.face,p),1/tmK)
  for(const item of hair)item.headPart=true
  const behind=[],edges=[],forward=[],under=[],ahead=[],arms={}
  const upper=V.near==='r'?['la','ra']:['ra','la']

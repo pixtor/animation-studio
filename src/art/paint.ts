@@ -277,7 +277,8 @@ const cutawayColors={
  ilya:['#f2ac8b','#d68a69','#120e0c'],
  ivan:['#6c4533','#583828','#100b09'],
  andrey:['#fac29f','#e2a27f','#120e10','#556e89','#516a85'],
- timur:['#ffbea8','#eca089','#100d0c','#dfccbd','#8b786a'],
+ timur:['#ffbea8','#eca089','#100d0c','#e06042','#a3432b'],
+ koresh:['#ffbea8','#eca089','#100d0c','#dfccbd','#8b786a'],
  vlad:['#fabb98','#e09f7d','#171312'],
  'alpha-andrey':['#ffbf95','#e8a37e','#120e10','#918d94','#656166'],
  askar:['#ffc298','#dc976f','#120f11','#232323','#202021']

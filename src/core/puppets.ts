@@ -17,7 +17,7 @@ export function poseOf(actor: Actor) {
 // walking phase or ready-made pose supplies the new limb angles.
 export function carryWardrobe(id: CharacterId, before: RigPose | undefined, pose: RigPose): RigPose {
   if (!before) return pose
-  let next = before.outfit ? { ...pose, outfit: before.outfit } : pose
+  let next = id !== 'timur' && id !== 'koresh' && before.outfit ? { ...pose, outfit: before.outfit } : pose
   const right = before.u.feet?.rl?.model,
     left = before.u.feet?.ll?.model
   if (right && right === left && right !== 'native') return setFoot(id, next, 'both', { model: right })
@@ -59,15 +59,11 @@ export function replaceActor(a: Actor, id: CharacterId) {
     const source = movementOf(a)
     const transfer = (base: RigPose) => {
       let next = transferPose(a, id, base)
-      if (id !== 'emil' && id !== 'timur' && next.outfit) {
+      if (id !== 'emil' && id !== 'timur' && id !== 'koresh' && next.outfit) {
         next = { ...next }
         delete next.outfit
       }
-      return carryWardrobe(
-        id,
-        id === 'emil' || id === 'timur' ? base : { ...base, outfit: undefined },
-        next,
-      )
+      return carryWardrobe(id, { ...base, outfit: undefined }, next)
     }
     if (source) Object.assign(a, reprojectMovement(source, prior, id, transfer))
     else a.rig = transfer(prior)
@@ -213,7 +209,7 @@ export function replaceRole(doc: Project, role: Role, target: CharacterId, repor
       const { plan, summer } = scripted
       scripted.plan = recastPlan(isDraft(plan) ? current(plan) : plan, character, target)
       scripted.summer = summer.map(id => id === character ? target : id)
-        .filter((id): id is 'emil' | 'timur' => id === 'emil' || id === 'timur')
+        .filter((id): id is 'emil' => id === 'emil')
     }
   }
   return count

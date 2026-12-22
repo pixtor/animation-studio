@@ -566,7 +566,7 @@ test('aspect-ratio changes keep the same contact point in background space', () 
 test('profile prop clips align the head to the body and keep watch, grip, outfit and shoes', () => {
   for (const { id } of characters) {
     for (const outfit of ['classic', 'resort'] as const) {
-      if (outfit === 'resort' && id !== 'emil' && id !== 'timur') continue
+      if (id !== 'emil' && outfit !== (id === 'timur' ? 'resort' : 'classic')) continue
       const lead = castActor('16:9', id)
       lead.rig = setFoot(id, { ...setFace(neutral(id, 2), 'turn', 6), outfit }, 'both', {
         model: 'court',

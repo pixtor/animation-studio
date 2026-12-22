@@ -175,7 +175,7 @@ export function buildScene(plan:StoryPlan,{format,fps,summer=[],subtitles=true,s
  const [width,height]=formats[format],{bg,cx,marks,seat}:Stage=stage(plan,format,start)
  const make=(id:CharacterId,view:number)=>{
   const p=neutral(id,view)
-  if(summer.includes(id))p.outfit='resort'
+  if(id==='emil'&&summer.includes(id))p.outfit='resort'
   return p
  }
  const layout=(a:Actor,p:RigPose,x:number,foot=marks[plan.cast.indexOf(a.character)].foot)=>{
@@ -192,7 +192,7 @@ export function buildScene(plan:StoryPlan,{format,fps,summer=[],subtitles=true,s
   const view=init?.view??(moves?(i===C-1&&C>1?2:6):cx(i)>.5?1:cx(i)<.5?7:0)
   const x=moves&&C<=3?(view===1||view===2||view===3?.79:.21):marks[i].x/width
   const p=make(id,view)
-  if(init?.outfit&&(id==='emil'||id==='timur'))p.outfit=init.outfit
+  if(init?.outfit&&id==='emil')p.outfit=init.outfit
   return layout(castActor(format,id,p),p,width*x)
  })
  const scene:Scene={id:uid(),name:plan.title.trim()||'Новая сцена',frames:[]}
@@ -220,7 +220,7 @@ export function buildScene(plan:StoryPlan,{format,fps,summer=[],subtitles=true,s
   const preserve=(face||kind==='idle'||kind==='pose')&&!walk
   let pose=pressing?pushup(id,0):preserve?(current.view===v||resting?current:changeView(id,current,v)):make(id,v)
   if(seated)pose=current.view===v?current:action(id,pose,'sit')
-  if((id==='emil'||id==='timur')&&(beat.outfit||current.outfit))pose={...pose,outfit:beat.outfit||current.outfit}
+  if(id==='emil'&&(beat.outfit||current.outfit))pose={...pose,outfit:beat.outfit||current.outfit}
   if(beat.mood)pose=setFace(pose,'emo',emotions[beat.mood])
   const base:Actor=preserve||seated?{...initial,rig:pose}:layout(initial,pose,initial.x)
   if(pressing){
@@ -353,7 +353,7 @@ export function buildScene(plan:StoryPlan,{format,fps,summer=[],subtitles=true,s
   }
  }
  if(!start){
-  const source=storySource.safeParse({version:1,plan,summer:summer.filter(id=>(id==='emil'||id==='timur')&&plan.cast.includes(id)),subtitles})
+  const source=storySource.safeParse({version:1,plan,summer:summer.filter(id=>id==='emil'&&plan.cast.includes(id)),subtitles})
   if(source.success)scene.story=source.data
  }
  return scene

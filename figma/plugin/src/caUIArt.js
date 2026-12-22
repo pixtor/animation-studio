@@ -56,7 +56,7 @@ function caWelcome(face=false){
  s+='<div class="row">'+(face?caPickUI('Поворот головы','startingTurn',hdOpt('turn'),caStartTurn()):caPickUI('Ракурс','direction',cfg.dirs.map((v,i)=>[i,v]),S.view))+start+'</div>';
  s+='<div class="two">'+btn(face?'Создать фигуру':'Только голова',face?'caNew':'caHead','flat',face?'add':'toggle')+btn(face?'Устройство головы':'Открыть сборку','go:'+nav,'flat','arrow')+'</div>';
  if(!face)s+=caOpenCycleUI(id);
- if(!face&&(id==='em'||id==='tm'))s+=btn(id==='em'?'Эмиль · майка и зелёные брюки':'Тимур · на курорте','caUResort:'+id,'flat','add');
+ if(!face&&id==='em')s+=btn('Эмиль · майка и зелёные брюки','caUResort:'+id,'flat','add');
  if(id==='em'&&!face)s+=btn('Открыть исходную сборку Эмиля','caUOriginal','flat','add');
  s+='<div class="line"></div><p>Выберите готовую фигуру на холсте или создайте свою. Ключи и рабочие дубли сохраняются в макете.</p>';
  if(!face)s+='<div class="two">'+btn('Персонажи 01','go:caSheet1','flat')+btn('Персонажи 02','go:caSheet2','flat')+'</div>';

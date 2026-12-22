@@ -125,7 +125,7 @@ function uniMotionFrontCurl(rec,d){
 }
 function uniMotionArmLayers(rec,d){
  if(rec?.view!==0||!d?.hands)return d
- if(rec.actor==='tm'&&rec.outfit!=='resort'&&d.hands.la?.prop===4&&d.u.la.layer==='over'){
+ if(rec.actor==='kr'&&d.hands.la?.prop===4&&d.u.la.layer==='over'){
    // При высоком локте складка толстовки продолжается ниже старого среза.
    // Замыкаем окат самой кривой складки до бокового шва.
    const s=d.sol.limbs.la.s

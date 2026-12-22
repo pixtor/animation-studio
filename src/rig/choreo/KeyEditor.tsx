@@ -240,7 +240,7 @@ function KeyFields({
         {number('Стопы Y, %', 'place.foot', -50, 150)}
         {number('Рост, %', 'place.height', 3, 250)}
         {number('Поворот, °', 'place.angle', -360, 360)}</>}
-        {(character === 'emil' || character === 'timur') &&
+        {character === 'emil' &&
           choose(
             'Образ',
             'outfit',

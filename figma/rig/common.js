@@ -20,6 +20,8 @@ function uniAssemble(rec,d){
  return rec.u?.pushup?uniPushFinish(rec,out):out
 }
 function uniPrepare(rec){
+ // Костюм этих героев определяется ролью, в том числе при переносе чужих ключей.
+ if(rec.actor==='tm'||rec.actor==='kr')rec={...rec,outfit:rec.actor==='tm'?'resort':'classic'}
  const clean=uniHandsPrepare(rec),meta=caMeta(rec.actor,rec.view)
  return {...clean,u:uniFeetPrepare(clean,meta)}
 }

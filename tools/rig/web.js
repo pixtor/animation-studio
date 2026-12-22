@@ -17,7 +17,9 @@ function world(id,t) {
 }
 function webState(rec){
  const {actor,...s}=rec
- if(rec.u&&(actor==='em'||actor==='tm'))s.outfit=rec.outfit==='resort'?'resort':'classic'
+ if(rec.u&&actor==='em')s.outfit=rec.outfit==='resort'?'resort':'classic'
+ if(rec.u&&actor==='tm')s.outfit='resort'
+ if(rec.u&&actor==='kr')s.outfit='classic'
  return s
 }
 function webNeutral(id,v=1){return webState(caBlank(webId(id),webView(v)))}

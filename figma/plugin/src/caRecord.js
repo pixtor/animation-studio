@@ -24,7 +24,7 @@ function caFrom(id,w,speed=5){
  }
  delete opt.face;delete opt.headView;
  opt.hands={ra:'free',la:'free',...opt.hands};
- return {actor:id,u,view:v,opt,q:hdFrom(w.q||q),label:w.name||w.label||skDirs8[v],len:w.len||speed}
+ return {actor:id,...(id==='tm'?{outfit:'resort'}:{}),u,view:v,opt,q:hdFrom(w.q||q),label:w.name||w.label||skDirs8[v],len:w.len||speed}
 }
 function caBlank(id,v=1){if(id==='em')return uniEmRec(v);return caFrom(id,{view:v,u:skNeutral(v)})}
 function caPose(id,index){
@@ -39,7 +39,11 @@ function caLoop(id,name,view){
  check(Array.isArray(entries)&&entries.length===8,'Движение должно состоять из восьми фаз');
  return uniCastCycle(id,name,view,entries)
 }
-function caHead(id,q,len=4){return {actor:id,q:hdFrom(q),len}}
+function caHead(id,q,len=4){return {actor:id,...(id==='tm'?{outfit:'resort'}:{}),q:hdFrom(q),len}}
+// Until the split, unmarked portraits and classic records represented the hoodie.
+function caSavedActor(rec){
+ return rec?.actor==='tm'&&rec.outfit!=='resort'?{...rec,actor:'kr'}:rec
+}
 function caWithQ(rec,q){
  const s=skCopyData(rec);s.q=hdFrom(q);
  if(s.u)s.u.head=s.q.roll;

@@ -134,7 +134,7 @@ test('all scenes find newly created roles, keep manual edits, recalculate tracks
   assert.equal(read().past.length, 1)
   assert.equal(edited.scenes[0].frames[0].layers[1], duplicate)
   assert.equal(edited.scenes[1].frames[1].layers[0], locked)
-  assert.equal(actor(edited.scenes[1].frames[0], 'timur').name, 'Тимур')
+  assert.equal(actor(edited.scenes[1].frames[0], 'timur').name, 'Тимер')
   assert.equal(edited.sounds, doc.sounds)
   assert.equal(edited.media, doc.media)
   const current = edited.scenes[2],
@@ -149,7 +149,7 @@ test('all scenes find newly created roles, keep manual edits, recalculate tracks
   const solved = compileMotion('timur', source.tracks)!.sample(source.base, source.at)
   assert.deepEqual(next.rig!.u.ra, solved.u.ra)
   assert.deepEqual(current.story?.plan.cast, ['ilya', 'timur'])
-  assert.deepEqual(current.story?.summer, ['timur'])
+  assert.deepEqual(current.story?.summer, [])
   assert.equal(current.story?.plan.beats[0].parallel?.[0].actor, 'timur')
   assert.deepEqual(current.story?.plan.beats[0].parallel?.[0].tracks, source.tracks)
   assert.equal(validate(JSON.parse(JSON.stringify(edited))).scenes[2].story?.plan.cast[1], 'timur')

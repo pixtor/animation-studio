@@ -65,8 +65,8 @@ function uniMovementUI(){
 function uniSuitUI(){
  const m=S.unified
  let s=''
- if(S.actor==='em'||S.actor==='tm'){
-   const suits=[['classic',S.actor==='em'?'Спортивный костюм':'Худи'],['resort',S.actor==='em'?'Майка и зелёные брюки':'Гавайская рубашка и шорты']]
+ if(S.actor==='em'){
+   const suits=[['classic','Спортивный костюм'],['resort','Майка и зелёные брюки']]
    s+=rowSel('Одежда','ca-u_look_outfit',suits,m.outfit)
  }
  if(S.keys.length)s+=btn('Костюм и обувь во всех ключах','caUWear','flat','copy')
@@ -112,6 +112,6 @@ function uniShoeUI(k){
  return s
 }
 function uniPages(){
- const buttons=[['caEmSummer','Эмиль · лето'],['caTmSummer','Тимур · курорт'],['caProps40','Предметы и хваты'],['caShared40','Общие движения · I'],['caShared41','Общие движения · II']].map(([key,title])=>hdLink(key,title)).join('')
+ const buttons=[['caEmSummer','Эмиль · лето'],['caTmSummer','Тимер · курорт'],['caProps40','Предметы и хваты'],['caShared40','Общие движения · I'],['caShared41','Общие движения · II']].map(([key,title])=>hdLink(key,title)).join('')
  return buttons?'<h3>Общие детали и образы</h3><div class="navset">'+buttons+'</div>':''
 }

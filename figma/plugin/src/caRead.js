@@ -29,7 +29,7 @@ function caPick(n){
 function caSource(f){
  const n=f.node,v=n.variantProperties||{};
  if(f.em)return caHead('em',hdFrom({},v));
- let a=skGetMeta(n,'caRecord');
+ let a=caSavedActor(skGetMeta(n,'caRecord'));
  if(!a&&hdTag(n)==='propVariant')a=uniPropMasterPose(n);
  if(!a&&f.main){a=f.main.body?caBlank(f.main.actor,0):caHead(f.main.actor,hdPreset(0));if(f.main.outfit)a.outfit=f.main.outfit}
  check(a,'Выберите персонажа целиком.');

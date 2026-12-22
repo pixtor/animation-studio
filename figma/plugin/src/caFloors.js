@@ -20,7 +20,7 @@ function caCycleFloor(id,motion,v,marks){
   let gap=0;
   if(motion==='run'){
    if(i%4===3)gap=lift;
-   if(i%4===2&&['il','tm','ak'].includes(id))gap=clamp2(base-levels[i],0,lift*.62)
+   if(i%4===2&&['il','tm','kr','ak'].includes(id))gap=clamp2(base-levels[i],0,lift*.62)
   }
   const delta=r(CA_BASELINE-gap-levels[i]);
   t.u.dy+=delta;

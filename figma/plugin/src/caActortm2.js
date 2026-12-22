@@ -9,7 +9,7 @@ function tmOrbit(v,side){
   width:far?blend(22.8,17,0):blend(24,25,21)
  }
 }
-function tmEyes(v,side,d,q,pins){
+function tmEyes(v,side,d,q,pins,timer=false){
  const {x,y,brow,rx,width}=tmOrbit(v,side),z=side*d
  if(rx<1.6||side<0&&v>1.8)return []
  const lr=z>0?'L':'R',c=tmC
@@ -18,8 +18,8 @@ function tmEyes(v,side,d,q,pins){
  const raw=ilPerc(q['blink'+lr]),closed=ilClip(raw),open=ilClip(-raw)
  const lx=ilPerc(q.gazeX)*d,ly=ilPerc(q.gazeY),up=ilClip(-ly),down=ilClip(ly)
  const cheek=ilClip(ilPerc(q.cheeks)+([10,14,16].includes(q.mouth)?.25:q.mouth===11?.58:0))
- const bias=tmTween(v,0,-.87,-.91),aim=ilClip(bias+lx*(lx>0?1-bias:1+bias),-1,1)
- const e0=ilMix(-6.7,-9.6,open)+down*7-up*4
+ const bias=timer?tmTween(v,0,-.35,-.84):tmTween(v,0,-.87,-.91),aim=ilClip(bias+lx*(lx>0?1-bias:1+bias),-1,1)
+ const e0=ilMix(timer?-8.8:-6.7,-9.6,open)+down*7-up*4
  const b0=ilMix(10.2,12.5,open)-cheek*4
  const height=ilMix(2,9,closed)
  const e=ilMix(e0,height,closed),bt=ilMix(b0,height,closed)
@@ -32,7 +32,7 @@ function tmEyes(v,side,d,q,pins){
  const sclera=arc('M',e,ca)+' '+ilD('C',rx+1.32,e+ease,rx+1.39,bt-ease,right,bt,'C',.61*rx,bt+cb,-.61*rx,bt+cb,left,bt,'C',-rx-1.39,bt-ease,-rx-1.32,e+ease,left,e,'Z')
  const r=ilMix(2.84,3.54,ilClip(rx/21))*(1+.47*ilPerc(q.pupil))
  const cx=(rx-r-1.15-down*2.35)*aim
- const py=ilMix(ilMix(-3.82,1,open),ly<0?e0+r*.91+ca*.62:ilAperture(right,b0,1.2+down*10+open*4-cheek*9,.61*rx/right)(cx)-r-.55,Math.abs(ly))
+ const py=ilMix(ilMix(timer?-.5:-3.82,1,open),ly<0?e0+r*.91+ca*.62:ilAperture(right,b0,1.2+down*10+open*4-cheek*9,.61*rx/right)(cx)-r-.55,Math.abs(ly))
  const top=ilAperture(right,e,ca,.61*rx/right),bot=ilAperture(right,bt,cb,.61*rx/right)
  if(closed<.96){
    ilP(g,'Белок',sclera,c.white,c.black,1.76)
@@ -56,11 +56,11 @@ function tmEyes(v,side,d,q,pins){
  }
  const raise=ilPerc(q['brow'+lr]),tilt=ilPerc(q['tilt'+lr])
  const by=139-raise*(raise>0?12:7.8),lift=tilt*7.1,arch=raise*4.2+ilPerc(q.arch)*7.15
- const sx=width/22.8
+ const sx=width/22.8*(timer?1.09:1)
  const browD=ilD('M',-22,2+lift,'C',-25,-3+lift,-18,-4.5+lift,-12,-5+lift,
   'C',-1,-7-arch,16,-4-arch-lift,22,4-lift,'C',23.5,6.6-lift,23,7-lift,19,5.5-lift,
   'C',10,1.7-lift,-3,1.7-arch,-16,4.7+lift,'C',-19,5.5+lift,-21,4.5+lift,-22,2+lift,'Z')
- ilP(h,'Дуга',ilWarp(browD,([u,t])=>[brow+side*(u*sx-tilt*2),by+t]),c.quiff,c.black,1.73)
+ ilP(h,'Дуга',ilWarp(browD,([u,t])=>[brow+side*(u*sx-tilt*2),by+t*(timer?1.24:1)]),timer?timerInk.hair:c.quiff,c.black,1.73)
  pins['eye'+lr]=[x,y+(e+bt)*.5]
  pins['brow'+lr]=[brow,by-1.42-arch*.57]
  return [ilMapLayer(g,([u,t])=>[x+u,y+t]),h]

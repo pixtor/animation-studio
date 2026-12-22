@@ -41,7 +41,7 @@ function measure(id:CharacterId,v:number){
  if(!metrics.has(key)){
   const d=resolve(id,neutral(id,v)),floor=floorY(d)
   const headY=d.solution.body.head[1]
-  const top=Math.max(0,headY-({ivan:279,andrey:273,timur:226,ilya:227,'alpha-andrey':268,vlad:222,askar:241,emil:179}[id]))
+  const top=Math.max(0,headY-({ivan:279,andrey:273,timur:226,koresh:226,ilya:227,'alpha-andrey':268,vlad:222,askar:241,emil:179}[id]))
   const hip=d.solution.body.hip
   metrics.set(key,{full:floor-top,feet:[hip[0],floor],seat:[hip[0],hip[1]+(id==='emil'?41:44)]})
  }

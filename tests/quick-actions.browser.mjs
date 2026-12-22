@@ -155,7 +155,7 @@ try {
     f.layers.filter((l) => l.kind === 'text').map((l) => l.text),
   )
   assert.equal([...new Set(captions)].join(' '), question)
-  assert.equal(doc.scenes[3].name, 'Секрет Тимура')
+  assert.equal(doc.scenes[3].name, 'Секрет Тимера')
   for (const s of doc.scenes) {
     const audio = doc.sounds.find((c) => c.sceneId === s.id)
     assert.ok(doc.media[audio.media].data.startsWith('data:audio/mpeg;base64,'))
@@ -166,7 +166,7 @@ try {
         actors.map((a) => a.character),
         ['timur', 'askar'],
       )
-      assert.deepEqual(actors.map((a) => a.name), ['Тимур', 'Аскар'])
+      assert.deepEqual(actors.map((a) => a.name), ['Тимер', 'Аскар'])
       assert.ok(actors.every((a) => a.movement.actor === a.character && a.movement.tracks.length))
       const desk = frame.layers.find((l) => l.name === 'Стол')
       assert.ok(desk && !frame.layers.some((l) => l.name === 'Передний край стола'))

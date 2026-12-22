@@ -33,7 +33,7 @@ function uniPanelEdit(s,e){
  const k=e.k,field=e.sub,value=e.v
  check(s.u,'Нужна полная сборка.')
  if(e.key==='look'){
-  check(s.actor==='em'||s.actor==='tm','Для героя доступен один костюм.')
+  check(s.actor==='em','Для героя доступен один костюм.')
   return {...s,outfit:value==='resort'?'resort':'classic'}
  }
  if(e.key==='gesture'){
@@ -79,7 +79,7 @@ async function uniPanelCommand(app,f,e){
  if(e.type==='caShared'){
   const id=e.actor||'em',v=skDirs8[e.v]?e.v:1
   const p=caBlank(id,v)
-  if(e.outfit==='resort'&&['em','tm'].includes(id))p.outfit='resort'
+  if(e.outfit==='resort'&&id==='em')p.outfit='resort'
   return caCreate(app,p)
  }
  check(f&&f.node&&(CA_KINDS.includes(f.kind)||f.kind==='free'),'Выберите собранного персонажа.')

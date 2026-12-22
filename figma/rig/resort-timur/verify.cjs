@@ -22,9 +22,9 @@ const test=()=>{
    assert.ok(w.first>=0&&w.last>=w.first)
    assert.ok(w.parts.every((p,i)=>!!p.headPart===(i>=w.first&&i<=w.last)))
    const list=w.parts.map(z=>z.key)
-   for(const name of ['neck','shirt','collar','palmPrint','laCuff','rlShorts','llShorts','raShoulder','laShoulder','belt','hip'])
+   for(const name of ['neck','shirt','collar','palmPrint','laWatch','rlShorts','llShorts','raShoulder','laShoulder','belt','hip'])
       assert.equal(list.filter(z=>name===z).length,1,name+' '+key)
-   for(const old of ['hood','hoodie','lining','laWatch','rlHem','llHem'])assert.ok(!list.includes(old),old)
+   for(const old of ['hood','hoodie','lining','laCuff','rlHem','llHem'])assert.ok(!list.includes(old),old)
    near(proj(w.mat.face,HD_P),w.sol.body.head)
    for(const k of skHands){
       const h=w.hands[k],j=w.sol.limbs[k]
@@ -50,9 +50,9 @@ const test=()=>{
    return w
  }
  for(let v=0;v<8;v++){
-   const rec=caBlank('tm',v),basic=caDress(rec),summer=frame(rec,'views')
+   const rec=caBlank('tm',v),basic=caDress(caBlank('kr',v)),summer=frame(rec,'views')
    assert.ok(basic.parts.some(z=>z.key==='hoodie'))
-   assert.deepEqual(basic.parts.filter(z=>z.headPart),summer.parts.filter(z=>z.headPart),'Сменилось лицо')
+   assert.notDeepEqual(basic.parts.filter(z=>z.headPart),summer.parts.filter(z=>z.headPart),'У Кореша и Тимера разные лица')
    assert.deepEqual(basic.sol.body,summer.sol.body)
    assert.deepEqual(basic.hands,summer.hands)
    const turn=uniCastView({...rec,outfit:'resort'},(v+1)%8,true)

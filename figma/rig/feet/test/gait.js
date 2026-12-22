@@ -15,7 +15,7 @@ for(const id of roles){
     const err=Math.abs(f-floor);maxDiff=Math.max(maxDiff,err);
     const isAir=name==='run'&&i%4===3;
     if(isAir){if(f>972)wrong++;air++}
-    else if(name==='walk'||i%4<2||!['il','tm','ak'].includes(id)){
+    else if(name==='walk'||i%4<2||!['il','tm','kr','ak'].includes(id)){
       const d=Math.abs(990-f);maxFloor=Math.max(maxFloor,d);height=Math.max(height,d);if(d>.3)misses++;
     }
     for(const k of ['ll','rl']){

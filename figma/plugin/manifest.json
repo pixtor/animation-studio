@@ -6,7 +6,9 @@
   "ui": "ui.html",
   "menu": [
     { "name": "Редактор персонажей", "command": "studio" },
-    { "name": "Аскар · Открыть или добавить секцию", "command": "askar-sheet" }
+    { "name": "Аскар · Открыть или добавить секцию", "command": "askar-sheet" },
+    { "name": "Тимер · Открыть или добавить секцию", "command": "timer-sheet" },
+    { "name": "Кореш · Открыть или добавить секцию", "command": "koresh-sheet" }
   ],
   "editorType": [
     "figma"

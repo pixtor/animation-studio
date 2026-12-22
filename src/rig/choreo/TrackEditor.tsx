@@ -32,7 +32,7 @@ function Role({beat:b,cast,update,location,locked,jump,seconds}:{seconds:number;
   {!autoView.has(b.action)&&<label>Ракурс<select value={b.view??''} onChange={e=>update({view:e.target.value===''?undefined:Number(e.target.value)})}>
    <option value="">Авто</option>{directions.map((t,i)=><option key={i} value={i}>{t}</option>)}
   </select></label>}
-  {(b.actor==='timur'||b.actor==='emil')&&<label>Одежда<select value={b.outfit??''} onChange={e=>update({outfit:e.target.value as Performance['outfit']||undefined})}>
+  {b.actor==='emil'&&<label>Одежда<select value={b.outfit??''} onChange={e=>update({outfit:e.target.value as Performance['outfit']||undefined})}>
    <option value="">Из позы</option><option value="classic">Обычная</option><option value="resort">Летняя</option>
   </select></label>}
   {(b.action==='walk'||b.action==='run')&&<label>Финиш по X, %<input type="number" min={13} max={87} placeholder="Авто" value={b.to??''} onChange={e=>update({to:e.target.value===''?undefined:Math.max(0,Math.min(100,Number(e.target.value)))})}/></label>}

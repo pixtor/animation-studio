@@ -55,7 +55,7 @@ function uniHandInk(state,z){
  const align=bare&&palm?(x,y)=>{
   const w=1-hfRamp(22,46,y);
   const sx=1+w*(c.wrist/(17*size)-1);
-  const dy=id==='il'||id==='tm'||id==='ak'?-3.12*w/size:0;
+  const dy=id==='il'||id==='tm'||id==='kr'||id==='ak'?-3.12*w/size:0;
   return [74+(x-74)*sx,y+dy]
  }:null;
  const path={name:z.g+' · '+z.n,d,fill:c.paint[z.f]||z.f||'',stroke:c.paint[z.s]||z.s||'',w:z.w||0};
@@ -140,7 +140,7 @@ function uniHandNative(st,assets){
  if(st.id!=='em'&&!t.flat){
    const hand=out.find(q=>q.key===k+'Hand');
    if(hand){
-    const y=st.id==='il'||st.id==='tm'||st.id==='ak'?-3.12:0;
+    const y=st.id==='il'||st.id==='tm'||st.id==='kr'||st.id==='ak'?-3.12:0;
     const r=st.c.wrist-.63;
     const cut=spinM([0,0],ang([st.mat[0][1],st.mat[1][1]])-90,st.wrist);
     const seam=hfLine([[-r,y+.8],[-r+.36,y-1.6],[r-.36,y-1.6],[r,y+.8]]);

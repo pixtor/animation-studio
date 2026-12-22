@@ -82,6 +82,8 @@ async function skTaskLoop(){
  finally{skBusy=false;if(skShifted){skShifted=false;const f=skHere();if((f?f.node.id:'')!==skLastId)skInspectSelection()}}
 }
 if(figma.command==='askar-sheet')akBoardCommand();
+else if(figma.command==='timer-sheet')akBoardCommand('tm');
+else if(figma.command==='koresh-sheet')akBoardCommand('kr');
 else{
 figma.showUI(__html__,{width:428,height:skHPanel,title:TITLE,themeColors:true});
 skRetarget();
