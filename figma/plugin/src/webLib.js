@@ -1,5 +1,5 @@
 'use strict';
-const TITLE='Эмиль · Сборка костюма';
+const TITLE='Сборка костюма';
 function check(ok,msg){if(!ok)throw new Error(msg)}
 function feedback(note){figma.ui.postMessage({type:'note',note})}
 async function node(id){return figma.getNodeByIdAsync(id)}

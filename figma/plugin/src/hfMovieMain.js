@@ -83,7 +83,7 @@ async function skTaskLoop(){
 }
 if(figma.command==='askar-sheet')akBoardCommand();
 else{
-figma.showUI(__html__,{width:428,height:skHPanel,title:'Эмиль · Сборка костюма',themeColors:true});
+figma.showUI(__html__,{width:428,height:skHPanel,title:TITLE,themeColors:true});
 skRetarget();
 figma.on('selectionchange',skInspectSelection);
 figma.on('currentpagechange',skInspectSelection);
