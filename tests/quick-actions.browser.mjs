@@ -166,7 +166,10 @@ try {
         actors.map((a) => a.character),
         ['timur', 'askar'],
       )
-      assert.deepEqual(actors.map((a) => a.name), ['Тимер', 'Аскар'])
+      assert.deepEqual(
+        actors.map((a) => a.name),
+        ['Тимер', 'Аскар'],
+      )
       assert.ok(actors.every((a) => a.movement.actor === a.character && a.movement.tracks.length))
       const desk = frame.layers.find((l) => l.name === 'Стол')
       assert.ok(desk && !frame.layers.some((l) => l.name === 'Передний край стола'))
@@ -183,29 +186,39 @@ try {
       new Set(s.frames.map((f) => f.layers.find((l) => l.id === speaker.id).rig.q.mouth)).size > 2,
     )
   }
-  await button('Заменить во всех сценах').click()
-  await button('Илья').click()
-  await page.getByText('Илья · сцен 5, кадров 168', { exact: true }).waitFor()
-  const recast = JSON.parse(gunzipSync(await download('Проект', false)).toString())
-  assert.deepEqual(recast.sounds, doc.sounds)
-  assert.deepEqual(recast.media, doc.media)
-  for (const [i, shot] of recast.scenes.entries()) {
-    for (const [j, frame] of shot.frames.entries()) {
-      const before = doc.scenes[i].frames[j].layers
-      const guest = frame.layers.find((l) => l.kind === 'actor' && l.character === 'ilya')
-      assert.equal(guest.movement.actor, 'ilya')
-      assert.deepEqual(guest.armsOver, before.find((l) => l.id === guest.id).armsOver)
-      assert.deepEqual(guest.movement.tracks, before.find((l) => l.id === guest.id).movement.tracks)
-      assert.deepEqual(
-        frame.layers.filter((l) => l.id !== guest.id),
-        before.filter((l) => l.id !== guest.id),
-      )
+  for (const [character, name] of [
+    ['ilya', 'Илья'],
+    ['koresh', 'Кореш'],
+  ]) {
+    await button('Заменить во всех сценах').click()
+    await button(name).click()
+    await page.getByText(name + ' · сцен 5, кадров 168', { exact: true }).waitFor()
+    const recast = JSON.parse(gunzipSync(await download('Проект', false)).toString())
+    assert.deepEqual(recast.sounds, doc.sounds)
+    assert.deepEqual(recast.media, doc.media)
+    for (const [i, shot] of recast.scenes.entries()) {
+      for (const [j, frame] of shot.frames.entries()) {
+        const before = doc.scenes[i].frames[j].layers
+        const guest = frame.layers.find((l) => l.kind === 'actor' && l.character === character)
+        assert.equal(guest.movement.actor, character)
+        if (character === 'koresh') {
+          assert.equal(guest.name, 'Кореш')
+          assert.equal(guest.rig.outfit, 'classic')
+          assert.equal(guest.movement.base.outfit, 'classic')
+        }
+        assert.deepEqual(guest.armsOver, before.find((l) => l.id === guest.id).armsOver)
+        assert.deepEqual(guest.movement.tracks, before.find((l) => l.id === guest.id).movement.tracks)
+        assert.deepEqual(
+          frame.layers.filter((l) => l.id !== guest.id),
+          before.filter((l) => l.id !== guest.id),
+        )
+      }
     }
+    await page.keyboard.press('Control+z')
+    const restored = JSON.parse(gunzipSync(await download('Проект', false)).toString())
+    assert.deepEqual(restored.scenes, doc.scenes)
+    assert.deepEqual(restored.sounds, doc.sounds)
   }
-  await page.keyboard.press('Control+z')
-  const restored = JSON.parse(gunzipSync(await download('Проект', false)).toString())
-  assert.deepEqual(restored.scenes, doc.scenes)
-  assert.deepEqual(restored.sounds, doc.sounds)
   console.log('Recast, export and single undo passed across all 168 frames and 5 audio tracks')
   await page
     .locator('[data-project-file]')
