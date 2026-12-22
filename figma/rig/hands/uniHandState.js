@@ -120,11 +120,13 @@ function uniHandsPrepare(rec,meta){
      if(!u.fingers)u.fingers={};
      u.fingers[k]=uniHandPose(rec,k);
      if(u.fingers[k].prop||u.fingers[k].p!=='Кулак'){
-       if(opt.pockets)delete opt.pockets;
+       if(opt.pockets&&rec.actor!=='ak')delete opt.pockets;
        if(opt.pocket===k)delete opt.pocket
      }
    }
  }
+ // У худи один общий карман. Вторая кисть может оставаться внутри.
+ if(rec.actor==='ak'&&opt.pockets&&!akTuckedHands(rec.view,u,opt).length)delete opt.pockets;
  if(u.pair){
    opt.hands={ra:'grip',la:'grip'};
    for(const name of ['prop','seat','pockets','pocket','steam'])delete opt[name]
