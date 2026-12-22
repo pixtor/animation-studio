@@ -10,6 +10,7 @@ const UH_SKIN={
  aa:{size:1.07,wrist:21,   line:2.96,ink:'#120E10',skin:'#FFBF95',dark:'#E8A37E',far:'#E4A97F',farDark:'#C48A62'},
  ak:{size:.95, wrist:16,   line:2.2, ink:'#120F11',skin:'#FFC298',dark:'#DC976F',far:'#E8AA80',farDark:'#CF8258'}
 };
+UH_SKIN.kr=UH_SKIN.tm
 const UH_ACT={
  free:'Свободная кисть',fist:'Кулак',run:'Кулак',open:'5',one:'1',offer:'Предлагает',
  phone:'Телефон',text:'Телефон',grip:'Гриф',watch:'Полукулак',spread:'5',listen:'5',quiet:'1',

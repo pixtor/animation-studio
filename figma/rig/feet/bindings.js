@@ -67,7 +67,7 @@ function uniFMoved(layer,m){
  return {...layer,paths:layer.paths.map(p=>({...p,d:cData(cPath(p.d,m))}))}
 }
 function uniFSock(leg,style,actor,outfit){
- const w=actor==='iv'?23:actor==='tm'||actor==='ak'?21:18;
+ const w=actor==='iv'?23:actor==='tm'||actor==='kr'||actor==='ak'?21:18;
  const angle=ang(sub2(leg.w,leg.e))-90,m=spinM([0,0],angle,leg.w);
  const ink=actor==='iv'?'#181418':'#292328';
  const top=actor==='tm'&&outfit==='resort'?-15:-31;
@@ -98,7 +98,7 @@ function uniFeetDress(rec,dressed){
   if(show&&!guides.some(z=>z.key===k+'FootRig'))guides.push(uniFWires(k,bones,contacts,anchor));
   if(!active){parts.push(layer);continue}
   const turned=uniFMoved(local.layer,mat);
-  if(local.model!==rec.actor&&!(rec.actor==='tm'&&local.model==='tm-resort')&&!['run','court'].includes(local.model)&&!opt.folded?.[k]&&rec.actor!=='em'){
+  if(local.model!==uniFDefault(rec.actor,rec.outfit)&&!['run','court'].includes(local.model)&&!opt.folded?.[k]&&rec.actor!=='em'){
    const sockKey=k+'AnkleSock';
    parts.push({key:sockKey,name:'Носок под краем брюк',paths:[uniFSock(leg,local.model,rec.actor,opt.outfit)]});
    pins[sockKey]=leg.w

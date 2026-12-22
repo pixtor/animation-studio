@@ -7,8 +7,8 @@ const UNI_F_STYLES=[
  {id:'il',name:'Илья · тёмные кеды',max:49,toe:19,roll:39},
  {id:'iv',name:'Иван · светлые кеды',max:45,toe:17,roll:36},
  {id:'an',name:'Андрей · белые кеды',max:51,toe:20,roll:41},
- {id:'tm',name:'Тимур · кеды с накладкой',max:46,toe:18,roll:38},
- {id:'tm-resort',name:'Тимур · низкие кеды хаки',max:46,toe:18,roll:38},
+ {id:'tm',name:'Кореш · кеды с накладкой',max:46,toe:18,roll:38},
+ {id:'tm-resort',name:'Тимер · низкие кеды хаки',max:46,toe:18,roll:38},
  {id:'vl',name:'Влад · белые кроссовки',max:43,toe:16,roll:35},
  {id:'aa',name:'Альфа-Андрей · кеды на толстой подошве',max:47,toe:18,roll:38},
  {id:'ak',name:'Аскар · зелёные кроссовки',max:46,toe:18,roll:38}
@@ -20,7 +20,7 @@ function uniFAvailable(style){
  return style.id!=='tm-resort'||typeof uniTimurKeds==='function'
 }
 function uniFDefault(actor,outfit){
- return actor==='em'?'run':actor==='tm'&&outfit==='resort'&&typeof uniTimurKeds==='function'?'tm-resort':actor
+ return actor==='em'?'run':actor==='kr'?'tm':actor==='tm'&&typeof uniTimurKeds==='function'?'tm-resort':actor
 }
 function uniFeetModels(actor,outfit){
  const ownId=uniFDefault(actor,outfit);

@@ -1,25 +1,26 @@
-// Голова Тимура. Та же точка крепления, что у других персонажей.
-function tmHead(view=0,q={},marks=null){
+// У Кореша и Тимера совпадают точки крепления и механика мимики.
+function tmHead(view=0,q={},marks=null,timer=false){
  const {depth,dir}=ilPlane(view),back=depth>2.49,v=ilClip(depth,0,2),pitch=ilPerc(q.pitch)
  const pins={crown:[0,31]},c=tmC,{jaw}=tmMouthShape(q)
  let L=[]
  if(back){
-  L=tmBackHead(depth)
+  L=timer?timerBack(depth):tmBackHead(depth)
   if(depth<3.41){pins.jaw=[-39,259];pins.hinge=[-41,194]}
  }else{
   const H=ilLayer('hair','Виски и затылок')
-  tmFade(H,ilSubShape(tmOutline.hair,v))
+  if(timer)tmFill(H,'Виски',ilSubShape(tmOutline.hair,v),timerInk.side,{colors:[timerInk.hair,timerInk.light,'#C69172'],stops:[0,.54,1]},c.stroke,2)
+  else tmFade(H,ilSubShape(tmOutline.hair,v))
   const ears=[]
   if(v<.7)ears.push(tmEar(-73-v*7,190,-1,1-.94*v))
   const ear=tmEar(tmTween(v,72,60,15),190,1)
   ears.push(ear)
-  const {skin,J,N}=tmMainFace(v,q)
+  const {skin,J,N}=timer?timerFace(v,q):tmMainFace(v,q)
   const lip=tmSpeech(v,q,pins)
-  const right=tmEyes(v,-1,dir,q,pins),left=tmEyes(v,1,dir,q,pins)
+  const right=tmEyes(v,-1,dir,q,pins,timer),left=tmEyes(v,1,dir,q,pins,timer)
   pins.nose=[tmTween(v,-2,-54,-104),205]
   pins.jaw=[tmTween(v,0,-35,-69),277]
   pins.hinge=[tmTween(v,61,40,-4),193]
-  const fringe=tmQuiff(v)
+  const fringe=timer?timerFringe(v):tmQuiff(v)
   L=[H,...(v<1.3?ears:[]),skin,J,...(v>=1.3?ears:[]),lip,N,...right,...left,fringe]
  }
  const project=(key,point)=>{
@@ -46,4 +47,6 @@ function tmHead(view=0,q={},marks=null){
    return a
  })
 }
+function timerHead(view,q,marks){return tmHead(view,q,marks,true)}
+function timerPins(view,q){const p={};timerHead(view,q,p);return p}
 function tmPins(view=0,q={}){const p={};tmHead(view,q,p);return p}

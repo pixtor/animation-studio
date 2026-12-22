@@ -50,9 +50,9 @@ const test=()=>{
    return w
  }
  for(let v=0;v<8;v++){
-   const rec=caBlank('tm',v),basic=caDress(rec),summer=frame(rec,'views')
+   const rec=caBlank('tm',v),basic=caDress(caBlank('kr',v)),summer=frame(rec,'views')
    assert.ok(basic.parts.some(z=>z.key==='hoodie'))
-   assert.deepEqual(basic.parts.filter(z=>z.headPart),summer.parts.filter(z=>z.headPart),'Сменилось лицо')
+   assert.notDeepEqual(basic.parts.filter(z=>z.headPart),summer.parts.filter(z=>z.headPart),'У Кореша и Тимера разные лица')
    assert.deepEqual(basic.sol.body,summer.sol.body)
    assert.deepEqual(basic.hands,summer.hands)
    const turn=uniCastView({...rec,outfit:'resort'},(v+1)%8,true)

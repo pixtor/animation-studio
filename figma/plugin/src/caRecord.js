@@ -24,7 +24,7 @@ function caFrom(id,w,speed=5){
  }
  delete opt.face;delete opt.headView;
  opt.hands={ra:'free',la:'free',...opt.hands};
- return {actor:id,u,view:v,opt,q:hdFrom(w.q||q),label:w.name||w.label||skDirs8[v],len:w.len||speed}
+ return {actor:id,...(id==='tm'?{outfit:'resort'}:{}),u,view:v,opt,q:hdFrom(w.q||q),label:w.name||w.label||skDirs8[v],len:w.len||speed}
 }
 function caBlank(id,v=1){if(id==='em')return uniEmRec(v);return caFrom(id,{view:v,u:skNeutral(v)})}
 function caPose(id,index){

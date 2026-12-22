@@ -59,8 +59,27 @@
     ]
   },
   "tm": {
-    "title": "Тимур",
+    "title": "Тимер",
     "folder": "timur",
+    "parts": [
+      "caActortm0",
+      "caActortm1",
+      "caActortm2",
+      "caActortm3",
+      "caActortm4",
+      "caActortm5",
+      "caActortm6",
+      "caActortm7",
+      "caActortm8",
+      "caActortm9",
+      "caActortm10",
+      "caActortm11",
+      "caHeadTimer"
+    ]
+  },
+  "kr": {
+    "title": "Кореш",
+    "folder": "koresh",
     "parts": [
       "caActortm0",
       "caActortm1",

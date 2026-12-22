@@ -36,7 +36,7 @@ function caFigureUI(){
    if(c.pin)s+=caField('Опора по X','x',c.aim[0],-400,1260,'px')+caField('Опора по Y','y',c.aim[1],-300,1450,'px');
    else s+=caField(leg?'Бедро':'Плечо','swing',j.swing,-180,180,'°')+caField(leg?'Колено':'Локоть','fold',j.fold,-155,155,'°');
    s+=caField(leg?'Щиколотка':'Кисть','roll',j.roll,-180,180,'°');
-   if(leg&&[3,4,5].includes(S.view)&&['il','tm','an','aa','ak'].includes(id))s+=caField('Подошва','sole',S.opt.soles?.[k]||0,0,100);
+   if(leg&&[3,4,5].includes(S.view)&&['il','tm','kr','an','aa','ak'].includes(id))s+=caField('Подошва','sole',S.opt.soles?.[k]||0,0,100);
    if(!c.pin)s+=btn(advanced?'Скрыть проекцию':'Проекция в глубину','advanced','flat')+(advanced?caField('Выше сгиба','lenA',(c.lenA||1)*100,30)+caField('Ниже сгиба','lenB',(c.lenB||1)*100,30):'')
  }
  if(!body)s+=leg?uniShoeUI(k):uniHandUI(k);
@@ -71,7 +71,7 @@ function caKeysUI(){
 function caBoards(){
  if(!cfg?.hd?.links)return '';
  const people=caPeopleUI();
- let s=uniPages()+'<h3>Персонажи</h3><div class="two">'+hdLink('caSheet1','Эмиль · Илья · Иван')+hdLink('caSheet2','Андрей · Тимур · Влад')+'</div>';
+ let s=uniPages()+'<h3>Персонажи</h3><div class="two">'+hdLink('caSheet1','Эмиль · Илья · Иван')+hdLink('caSheet2','Андрей · Тимер · Кореш · Влад')+'</div>';
  s+='<div class="navset">'+people.map(a=>a.id==='em'?listLink('Эмиль','home'):hdLink('ca'+a.id+'Home',a.title)).join('')+'</div><h3>Эмиль · голова и мимика</h3>';
  s+='<div class="navset">'+[['hdMap','Скелет головы'],['hdModel','Голова для правки'],['hdAngles','12 ракурсов'],['hdFeel','Эмоции'],['hdEyes','Глаза и брови'],['hdTalk','Речь'],['hdBlend','Сочетания'],['hdLive','Лицо в движении'],['hdCall','На оклик · Play'],['hdLine','Реплика · Play'],['hdLaugh','Смех · Play'],['hdBlink','Моргание · Play'],['hdWink','Подмигивание · Play'],['hdNod','Кивок · Play']].map(t=>hdLink(...t)).join('')+'</div>';
  if(people.length>1)s+='<h3>Повороты и движения</h3><div class="stack sm">'+people.slice(1).map(a=>'<div class="ca-note stack sm"><div class="ca-title">'+esc(a.title)+'</div><div class="navset">'+[['Base','Копия позы'],['Body','Повороты'],['Poses','Позы'],['Model','Голова'],['Face','Лицо'],['Talk','Речь · Play'],['Walk','Шаг · Play'],['Run','Бег · Play']].map(([k,t])=>{const key='ca'+a.id+k;return cfg.hd.links[key]?btn(t,'go:'+key,'flat','',false,a.title+' · '+t):''}).join('')+'</div></div>').join('')+'</div>';

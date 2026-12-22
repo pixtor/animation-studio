@@ -1,4 +1,4 @@
-// Тимур. Поверхности лица и графика висков до проекции в рамку головы.
+// Базовая геометрия Кореша и Тимера. Поверхности лица и графика висков до проекции в рамку головы.
 const tmC={
  stroke:'#100D0C',skin:'#FFBEA8',skinLow:'#F1AB96',skinDim:'#CA8778',skinFar:'#EDAA93',
  quiff:'#AC806D',quiffLight:'#D2A28E',quiffLow:'#996D5E',fade:'#956F60',fadeLight:'#CE9E8B',
