@@ -1,4 +1,5 @@
 import {produce} from 'immer'
+import {arms,isProp,setArmDepth} from '../art/depth'
 import {maxSounds} from './model'
 import {removeSounds} from './sceneAudio'
 import {create} from 'zustand'
@@ -150,6 +151,19 @@ export function editLayer(fn:(l:Layer,f:Frame)=>void,group='',evenLocked=false){
 export function editActor(fn:(a:Actor)=>void,group=''){
  editLayer(l=>{if(l.kind==='actor')fn(l)},group)
 }
+// A locked table is a valid reference. Only the actor moves in the stack.
+export function moveArmOver(side:'ra'|'la',target:string){
+ editLayer((actor,f)=>{
+  if(actor.kind!=='actor'||!actor.rig)return
+  if(target){
+   const prop=f.layers.findIndex(l=>l.id===target&&isProp(l))
+   if(prop<0)return
+   const at=f.layers.indexOf(actor)
+   if(prop<at)f.layers.splice(prop,0,...f.layers.splice(at,1))
+  }
+  setArmDepth(actor,side,target)
+ })
+}
 export function addLayer(item:Layer,after:Partial<State>={}){
  forFrames(f=>{f.layers.push(item)},'',{layer:item.id,tool:'select',activeSound:null,sheet:null,showInspector:true,...after})
 }
@@ -178,7 +192,12 @@ export function duplicateLayer(source?:Layer){
 export function removeLayer(){
  const s=read()
  if(!selection(s)||selection(s)?.locked)return
- forFrames(f=>{f.layers=f.layers.filter(l=>l.id!==s.layer||l.locked)},'',{layer:null})
+ forFrames(f=>{
+  if(!f.layers.some(l=>l.id===s.layer&&!l.locked))return
+  f.layers=f.layers.filter(l=>l.id!==s.layer)
+  for(const l of f.layers)if(l.kind==='actor'&&l.armsOver)
+   for(const k of arms)if(l.armsOver?.[k]===s.layer)setArmDepth(l,k)
+ },'',{layer:null})
 }
 export function moveLayer(id:string,delta:number){
  forFrames(f=>{

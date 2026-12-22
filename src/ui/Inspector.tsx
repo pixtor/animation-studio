@@ -11,6 +11,7 @@ import {propName} from '../core/restDay'
 import {Anchors} from '../rig/Anchors'
 import {PuppetInspector} from './PuppetInspector'
 import {ReplaceCast} from './Cast'
+import {ArmDepth} from './ArmDepth'
 import {enableJoints} from '../core/puppets'
 import {Art,Color,Icon,NumberField,Pop,Range,Row,Section,Segment,Select,Toggle} from './Atoms'
 
@@ -311,6 +312,7 @@ export function Inspector({mobile=false}:{mobile?:boolean}){
    {l.kind==='actor'&&<ReplaceCast actor={l}/>}
    {l.kind==='text'&&<TextInspector l={l}/>}
    <Position key={l.kind==='actor'&&l.dock?'attached':'free'} l={l}/>
+   {l.kind==='actor'&&l.rig&&<ArmDepth actor={l} frame={currentFrame(s)}/>}
    {l.kind!=='text'&&<Details l={l}/>}
    <Section title="Слой" initial={l.kind!=='actor'}>
    <Row label="Название"><input aria-label="Название слоя" className="input" value={l.name} maxLength={90} onChange={e=>editLayer(x=>{x.name=e.target.value},'name')}/></Row>

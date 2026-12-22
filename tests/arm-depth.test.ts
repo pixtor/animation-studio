@@ -6,12 +6,43 @@ import { drawFrame, hitLayer, toWorld } from '../src/art/paint'
 import type { Actor, Layer } from '../src/core/model'
 import { castActor, frame, project, shape } from '../src/core/model'
 import { replaceActor } from '../src/core/puppets'
+import { moveArmOver, read, removeLayer, ui, undo } from '../src/core/store'
 import { validate } from '../src/core/validation'
 import { action, characters, kinematics, neutral, resolve } from '../src/rig'
 import { compileMotion } from '../src/rig/choreo/playMotion'
 
 Object.assign(globalThis, { Path2D, document: { createElement: () => createCanvas(1, 1) } })
 const format = '16:9'
+test('editor groups an arm change across a scene and restores its previous stack and links with undo', () => {
+  const { actor, table } = setup()
+  const doc = project('Перекрытия', format)
+  doc.scenes[0].frames = [
+    frame(undefined, [{ ...table, locked: true }, actor]),
+    frame(undefined, [structuredClone(actor), table]),
+    frame(undefined, [structuredClone(actor)]),
+    frame(undefined, [{ ...actor, locked: true }, structuredClone(table)]),
+  ]
+  ui({ doc, i: 0, s: 0, layer: actor.id, scope: 'scene', past: [], future: [] })
+  const stack = (i: number) => read().doc.scenes[0].frames[i].layers
+  const arms = (i: number) => (stack(i).find((l) => l.kind === 'actor') as Actor).armsOver
+  moveArmOver('ra', table.id)
+  assert.equal(stack(0)[0].id, actor.id)
+  assert.deepEqual(arms(0), { ra: table.id })
+  assert.deepEqual(arms(1), arms(0))
+  assert.equal(arms(2), undefined)
+  assert.equal(arms(3), undefined)
+  undo()
+  assert.equal(stack(0)[0].id, table.id)
+  assert.equal(arms(1), undefined)
+  ui({ scope: 'scene' })
+  moveArmOver('ra', table.id)
+  ui({ i: 1, layer: table.id })
+  removeLayer()
+  assert.equal(arms(1), undefined)
+  assert.equal(arms(0)?.ra, table.id)
+  undo()
+  assert.equal(arms(1)?.ra, table.id)
+})
 function setup() {
   const p = compileMotion('emil', [
     { motion: 'deskRest', side: 'left' },
