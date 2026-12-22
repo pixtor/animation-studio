@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<style>
+body{color:var(--figma-color-text,#212033);background:var(--figma-color-bg,white);margin:15px 19px;font:12px/1.5 Inter,Arial,sans-serif}
+h2{font-size:15px;margin:0}p{margin:5px 0 12px;color:var(--figma-color-text-secondary,#4c5366);overflow-wrap:anywhere}
+button{color:inherit;display:flex;align-items:center;width:100%;height:36px;border-radius:7px;margin:5px 0;background:var(--figma-color-bg-secondary,#f7f6fc);border:1px solid var(--figma-color-border,#e0dfe8);font:500 12px Inter,Arial,sans-serif;cursor:pointer;text-align:left}
+button:disabled{opacity:.55;cursor:progress}button:hover{border-color:#9c85fa}b{color:#987bff;width:28px}button:after{content:'↓ ZIP';margin-left:auto;font-size:10px;opacity:.8}.ready:after{content:'✓ ZIP';color:#13ad83}
+a{color:var(--figma-color-text-brand,#7253ef);display:inline-block;font-size:11px}footer{margin-top:13px;font-size:11px}#status{max-height:68px;overflow:auto;margin:8px 0}
+</style><body>
+<h2>Библиотека Эмиля</h2>
+<p>Скачайте части в одну папку. Для обновления можно заменить только изменившиеся архивы.</p>
+<button data-index="01-actors"><b>01</b>Позы и упражнения</button>
+<button data-index="02-motion"><b>02</b>Бег и ходьба</button>
+<button data-index="03-faces"><b>03</b>Голова и мимика</button>
+<button data-index="04-hands"><b>04</b>Кисти и хваты</button>
+<button data-index="05-parts"><b>05</b>Одежда, часы и обувь</button>
+<button data-index="06-scenes"><b>06</b>День отдыха и реквизит</button>
+<footer><div id="status" role="status">Макет останется без изменений.</div>
+<a id="link" hidden style="display:none">Скачать ещё раз</a></footer>
+<script>
+function zipFiles(files) {
+  const table=Uint32Array.from({length:256},(_,i)=>{
+    let v=i;
+    for(let k=0;k<8;k++)v=v&1 ? (v>>>1)^0xedb88320 : (v>>>1);
+    return v>>>0;
+  });
+  const pack=(...fields)=>{
+    const bytes=new Uint8Array(fields.reduce((n,[size])=>n+size,0)),v=new DataView(bytes.buffer);
+    let at=0;
+    for(const [width,value] of fields){
+      if(width===4)v.setUint32(at,value>>>0,true);else v.setUint16(at,value,true);
+      at+=width;
+    }
+    return bytes;
+  };
+  const time=new Date(),date=((time.getFullYear()-1980)<<9)|((time.getMonth()+1)<<5)|time.getDate();
+  const hour=(time.getHours()<<11)|(time.getMinutes()<<5)|(time.getSeconds()>>1);
+  const local=[],central=[];
+  let offset=0,dirSize=0;
+  for(const entry of files) {
+    const original=new Uint8Array(entry.bytes),name=new TextEncoder().encode(entry.name);
+    const data=original;
+    let crc=0xffffffff;
+    for(const b of data)crc=table[(crc^b)&255]^(crc>>>8);
+    const common=[[2,20],[2,0],[2,0],[2,hour],[2,date],[4,crc^0xffffffff],[4,data.length],[4,data.length],[2,name.length],[2,0]];
+    const header=pack([4,0x04034b50],...common);
+    const dir=pack([4,0x02014b50],[2,20],...common,[2,0],[2,0],[2,0],[4,0],[4,offset]);
+    local.push(header,name,data);
+    central.push(dir,name);
+    offset+=header.length+name.length+data.length;
+    dirSize+=dir.length+name.length;
+  }
+  const end=pack([4,0x06054b50],[2,0],[2,0],[2,files.length],[2,files.length],[4,dirSize],[4,offset],[2,0]);
+  return new Blob([...local,...central,end],{type:'application/zip'});
+}
+
+const buttons=Array.from(document.querySelectorAll('button'))
+const note=document.getElementById('status'),link=document.getElementById('link')
+buttons.forEach(b=>b.onclick=()=>{
+ buttons.forEach(x=>x.disabled=true)
+ link.style.display='none'
+ note.textContent='Подготовка…'
+ parent.postMessage({pluginMessage:{type:'export',set:b.dataset.index}},'*')
+})
+window.onmessage=e=>{
+ const m=e.data.pluginMessage
+ if(!m)return
+ if(m.type==='note'){note.textContent=m.note;return}
+ try{
+  if(m.type==='error')throw Error(m.note)
+  if(m.type!=='result')return
+  const data=new TextEncoder().encode(JSON.stringify(m.info))
+  if(link.href)URL.revokeObjectURL(link.href)
+  link.href=URL.createObjectURL(zipFiles([{name:'state.json',bytes:data}]))
+  link.download=m.set+'.zip'
+  link.style.display='inline-block'
+  link.hidden=false
+  link.click()
+  buttons.find(x=>x.dataset.index===m.set).classList.add('ready')
+  note.textContent=link.download+' · '+m.info.stats.paths+' контуров'
+ }catch(error){note.textContent=String(error)}
+ finally{buttons.forEach(b=>b.disabled=false)}
+}
+</script></body></html>

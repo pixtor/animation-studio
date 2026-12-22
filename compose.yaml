@@ -1,0 +1,79 @@
+name: slonyata-studio
+services:
+  db-key:
+    image: node:24-bookworm-slim
+    network_mode: none
+    restart: "no"
+    volumes:
+      - credentials:/run/db-key
+    command:
+      - node
+      - -e
+      - |
+        const fs = require('node:fs')
+        const file = '/run/db-key/postgres'
+        if (!fs.existsSync(file)) {
+          const key = require('node:crypto').randomBytes(32).toString('hex')
+          fs.writeFileSync(file, key, { flag: 'wx', mode: 0o444 })
+        }
+        if (!/^[a-f0-9]{64}$/.test(fs.readFileSync(file, 'utf8'))) process.exit(1)
+
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    depends_on:
+      db-key:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_DB: studio
+      POSTGRES_USER: studio
+      POSTGRES_PASSWORD_FILE: /run/db-key/postgres
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - credentials:/run/db-key:ro
+    networks: [private]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "studio", "-d", "studio"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  studio:
+    build: .
+    init: true
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      STUDIO_CONFIG_FILE: /run/secrets/settings
+      STUDIO_DB_PASSWORD_FILE: /run/db-key/postgres
+      STUDIO_CONTAINER: "1"
+    secrets:
+      - settings
+    volumes:
+      - credentials:/run/db-key:ro
+    networks: [private, default]
+    ports:
+      - "127.0.0.1:${STUDIO_PORT:-8080}:4891"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4891/api/status').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      start_period: 8s
+      retries: 4
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp
+
+networks:
+  private:
+    internal: true
+secrets:
+  settings:
+    file: ${STUDIO_CONFIG_FILE:-.env.local}
+volumes:
+  credentials:
+  postgres:

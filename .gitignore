@@ -1,0 +1,17 @@
+/node_modules/
+/dist/
+/.studio-checks/
+*.tsbuildinfo
+/playwright-report/
+/test-results/
+/figma-exports/
+/tools/studio/figma/manifest.json
+/release/
+.env
+.env.*
+!.env.example
+/.studio-data/
+/figma/plugin/dist/
+
+/src/rig/runtime.js
+/server/compiled/

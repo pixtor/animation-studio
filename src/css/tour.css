@@ -1,0 +1,20 @@
+/* Non-blocking, one-time walkthrough */
+.tour-card{position:fixed;z-index:103;color:var(--ink);background:#fff;box-shadow:0 12px 45px #18183630,0 1px 5px #15163716;border-radius:15px;max-width:calc(100vw - 24px);width:316px;padding:13px 17px 15px;border:1px solid #e1dcf9}
+.tour-pointer{position:absolute;width:14px;height:14px;background:white;border:solid #e1dcf9;border-width:1px 0 0 1px}
+.tour-card.below .tour-pointer{top:0;transform:translate(-50%,-55%) rotate(45deg)}
+.tour-card.above .tour-pointer{bottom:0;transform:translate(-50%,55%) rotate(225deg)}
+.tour-card.left .tour-pointer{right:0;transform:translate(55%,-50%) rotate(135deg)}
+.tour-card.right .tour-pointer{left:0;transform:translate(-55%,-50%) rotate(-45deg)}
+.tour-upper,.tour-controls{display:flex;align-items:center;gap:7px}
+.tour-upper{color:var(--violet);font-size:11.5px}
+.tour-upper>div{height:30px;width:30px;background:var(--active);overflow:hidden;border-radius:50%;padding:2px 2px 0}
+.tour-upper>span{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
+.tour-upper .icon{min-width:28px;width:28px;height:28px;margin-right:-7px;color:var(--muted)}
+.tour-card h3{margin:11px 0 5px;font:800 16px/1.26 Manrope,Inter,sans-serif;letter-spacing:-.3px}
+.tour-card p{color:#55596f;line-height:1.55;font-size:12.5px}
+.tour-controls{margin-top:15px;justify-content:space-between}
+.tour-card button:not(.icon){height:33px;font-size:12px}
+.tour-card .ghost{margin-left:-9px;color:#686b80;font-weight:505}
+.tour-highlight{outline:2px solid #816aff!important;outline-offset:2px;border-radius:9px}
+.play.tour-highlight{border-radius:50%}
+@media(max-height:540px){.tour-card{padding:9px 13px}.tour-upper>div{width:24px;height:24px}.tour-card h3{margin:5px 0;font-size:14px}.tour-card p{font-size:12px}.tour-controls{margin-top:7px}}

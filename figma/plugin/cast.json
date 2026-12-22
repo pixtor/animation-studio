@@ -1,0 +1,108 @@
+{
+  "em": {
+    "title": "Эмиль",
+    "folder": "emil",
+    "parts": [
+      "hdTypes",
+      "hdSource",
+      "hdVector",
+      "hdEyes",
+      "hdMouth",
+      "hdNative",
+      "hdCraft"
+    ]
+  },
+  "il": {
+    "title": "Илья",
+    "folder": "ilya",
+    "parts": [
+      "caActoril0",
+      "caActoril1",
+      "caActoril2",
+      "caActoril3",
+      "caActoril4",
+      "caActoril5",
+      "caActoril6",
+      "caActoril7",
+      "caActoril8",
+      "caActoril9"
+    ]
+  },
+  "iv": {
+    "title": "Иван",
+    "folder": "ivan",
+    "parts": [
+      "caActoriv0",
+      "caActoriv1",
+      "caActoriv2",
+      "caActoriv3",
+      "caActoriv4",
+      "caActoriv5",
+      "caActoriv6",
+      "caActoriv7",
+      "caActoriv8"
+    ]
+  },
+  "an": {
+    "title": "Андрей",
+    "folder": "andrey",
+    "parts": [
+      "caActoran0",
+      "caActoran1",
+      "caActoran2",
+      "caActoran3",
+      "caActoran4",
+      "caActoran5",
+      "caActoran6",
+      "caActoran7",
+      "caActoran8"
+    ]
+  },
+  "tm": {
+    "title": "Тимур",
+    "folder": "timur",
+    "parts": [
+      "caActortm0",
+      "caActortm1",
+      "caActortm2",
+      "caActortm3",
+      "caActortm4",
+      "caActortm5",
+      "caActortm6",
+      "caActortm7",
+      "caActortm8",
+      "caActortm9",
+      "caActortm10",
+      "caActortm11"
+    ]
+  },
+  "vl": {
+    "title": "Влад",
+    "folder": "vlad",
+    "parts": [
+      "caActorvl0",
+      "caActorvl1",
+      "caActorvl2",
+      "caActorvl3",
+      "caActorvl4",
+      "caActorvl5",
+      "caActorvl6",
+      "caActorvl7",
+      "caActorvl8"
+    ]
+  },
+  "aa": {
+    "title": "Альфа-Андрей",
+    "folder": "alpha-andrey",
+    "parts": [
+      "caActoraa0",
+      "caActoraa1",
+      "caActoraa2",
+      "caActoraa3",
+      "caActoraa4",
+      "caActoraa5",
+      "caActoraa6",
+      "caActoraa7"
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+return {HA_GESTURES,haCanRest,hfClean,hfDesign,hfAllowed,hfBasePose,hfHeldChoice,hfSocket,hfNormal,hfPairAngle,HF_GEST,HF_NAMES,HF_VIEWS,HF_PROP_NAMES,HF_PIN,hfF,clamp2};})();

@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const assert=require('node:assert/strict');
+const {assets,kernel}=require('../../../plugin/source.cjs');
+const params=process.argv.slice(2);
+const test=fs.readFileSync(path.join(__dirname,'source.js'),'utf8');
+const read=fs.readFileSync(path.join(__dirname,'compare.js'),'utf8');
+const src=[assets(),kernel({plugin:params.includes('plugin')}),'uniEmLoad();',test,read].join('\n');
+const render=require('../../feet/test/render.cjs');
+new Function('assert','render','params',src)(assert,render,params);

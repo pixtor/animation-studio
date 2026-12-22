@@ -1,0 +1,10 @@
+.spot-map{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.spot-pin{width:26px;height:26px;box-shadow:0 1px 5px #1e163b4f;background:#fff;border:2px solid #553ac4;color:#4326b2;position:absolute;transform:translate(-50%,-50%);border-radius:100%;font-size:11px;line-height:1;font-weight:720;pointer-events:auto;touch-action:none}
+.spot-pin.current{background:var(--purple);color:white;border-color:white;z-index:1;box-shadow:0 0 0 4px #7250fa40,0 1px 7px #14143769}
+.editing .spot-pin{cursor:grab}.editing .spot-pin:active{cursor:grabbing}
+.spot-pin.current:not(.point){background:#008577;width:20px;height:20px;border-radius:6px;box-shadow:0 1px 4px #12182949}
+.spot-pin.current.floor{background:#bd561b}
+.spot-fields{display:grid;gap:8px;min-width:0}
+.spot-select,.spot-tools{display:flex;align-items:center;gap:5px;width:100%}
+.spot-tools>.input,.spot-tools>.wide-btn,.spot-select>.select{flex:1;min-width:0}
+.spot-bind{width:100%;white-space:normal;height:auto;min-height:36px}

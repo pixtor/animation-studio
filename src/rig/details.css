@@ -1,0 +1,163 @@
+/* Close-ups use the same local coordinates and artwork as the film. */
+.detail-focus {
+  position: relative;
+}
+.detail-view {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 8/5;
+  width: 100%;
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  border-radius: 11px;
+}
+.detail-view > canvas,
+.detail-view > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.detail-view > svg {
+  overflow: visible;
+  fill: none;
+  stroke: #ffffffef;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 2px #12142b6e);
+}
+.detail-view circle,
+.detail-view polyline {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.55;
+}
+.detail-view circle {
+  fill: #626782;
+}
+.detail-view .chosen circle,
+.detail-view circle.chosen {
+  fill: #7044ff;
+  stroke-width: 1.9;
+}
+.detail-view .chosen polyline {
+  stroke: #eee8ff;
+  stroke-width: 2.5;
+}
+.finger-points {
+  touch-action: none;
+}
+.finger-points g {
+  cursor: pointer;
+}
+.finger-points circle:not([data-bone='-1']) {
+  cursor: grab;
+}
+.finger-points circle:active {
+  cursor: grabbing;
+}
+.detail-focus > .icon {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  background: #ffffffd9;
+  border: 1px solid var(--edge);
+}
+.detail-focus > .icon.active {
+  color: var(--purple);
+}
+.detail-choice,
+.detail-choice > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+}
+.detail-choice strong {
+  font-size: 11.5px;
+  font-weight: 595;
+}
+.detail-choice button {
+  width: 24px;
+  min-width: 0;
+  height: 26px;
+  font-size: 12px;
+  border-radius: 6px;
+  background: var(--surface);
+  font-weight: 550;
+}
+.detail-choice button:hover {
+  background: var(--active);
+  color: var(--purple);
+}
+.detail-choice button[aria-pressed='true'] {
+  color: white;
+  background: var(--purple);
+}
+.pair-choices .wide-btn[aria-pressed='true'] {
+  color: var(--violet);
+  border-color: #d6c9ff;
+  background: var(--active);
+}
+.pair-portrait {
+  height: 160px;
+  background: var(--surface);
+  border-radius: 11px;
+  overflow: hidden;
+}
+@media (min-width: 861px) and (max-width: 1120px) {
+  .detail-choice button {
+    width: 21px;
+  }
+  .detail-choice strong {
+    font-size: 11px;
+  }
+}
+@media (max-width: 860px), (max-height: 540px) {
+  .detail-view {
+    max-width: 320px;
+    margin: auto;
+  }
+  .detail-choice button {
+    width: 31px;
+    height: 32px;
+  }
+  .detail-choice strong {
+    font-size: 12px;
+  }
+}
+
+.choice-trigger.gear-button {
+  padding-left: 10px;
+  height: var(--control);
+}
+.gear-menu h4 {
+  margin-bottom: 4px;
+}
+.gear-menu .gear-filters {
+  display: grid;
+  gap: 6px;
+  position: sticky;
+  top: -6px;
+  padding: 5px 3px 8px;
+  background: white;
+  z-index: 1;
+}
+.gear-menu .picker-grid button > small {
+  font-size: 11px;
+  line-height: 1.26;
+}
+.gear-menu .picker-grid button > span {
+  display: block;
+  overflow: hidden;
+  height: 68px;
+}
+.gear-grid {
+  padding-bottom: 6px;
+}
+
+.shoe-menu .picker-grid button > span {
+  height: 51px;
+}

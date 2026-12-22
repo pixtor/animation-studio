@@ -1,0 +1,410 @@
+[
+  {
+    "id": "park-walk",
+    "name": "Аллея в парке",
+    "category": "Прогулка",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.53
+  },
+  {
+    "id": "park-track",
+    "name": "Беговая дорожка",
+    "category": "Прогулка",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.43
+  },
+  {
+    "id": "park-bench",
+    "name": "Скамейка",
+    "category": "Прогулка",
+    "width": 1080,
+    "height": 1920,
+    "offset": 0.5
+  },
+  {
+    "id": "arena-sunset",
+    "name": "Горы на закате",
+    "category": "Прогулка",
+    "width": 1672,
+    "height": 941,
+    "offset": 0.5
+  },
+  {
+    "id": "city-avenue",
+    "name": "Проспект",
+    "category": "Прогулка",
+    "width": 537,
+    "height": 965,
+    "offset": 0.33
+  },
+  {
+    "id": "playground-swings",
+    "name": "Детская площадка",
+    "category": "Прогулка",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.4
+  },
+  {
+    "id": "shore-beach",
+    "name": "Пляж",
+    "category": "Прогулка",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.57
+  },
+  {
+    "id": "vlad-street",
+    "name": "Ночная улица",
+    "category": "Прогулка",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.58
+  },
+  {
+    "id": "vlad-house",
+    "name": "Дом ночью",
+    "category": "Прогулка",
+    "width": 720,
+    "height": 1280,
+    "offset": 0.46
+  },
+  {
+    "id": "vlad-door",
+    "name": "У подъезда",
+    "category": "Прогулка",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.63
+  },
+  {
+    "id": "gym-weights",
+    "name": "Тренажёрный зал",
+    "category": "В городе",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.5
+  },
+  {
+    "id": "cafe-booth",
+    "name": "Кофейня",
+    "category": "В городе",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.34
+  },
+  {
+    "id": "restaurant-hall",
+    "name": "Ресторан",
+    "category": "В городе",
+    "width": 940,
+    "height": 1672,
+    "offset": 0.48
+  },
+  {
+    "id": "office-desk",
+    "name": "Кабинет",
+    "category": "В городе",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.46
+  },
+  {
+    "id": "lift-open",
+    "name": "Лифт открыт",
+    "category": "В городе",
+    "width": 505,
+    "height": 1024,
+    "offset": 0.55
+  },
+  {
+    "id": "lift-closed",
+    "name": "Лифт закрыт",
+    "category": "В городе",
+    "width": 506,
+    "height": 1024,
+    "offset": 0.56
+  },
+  {
+    "id": "lift-mirror",
+    "name": "Зеркало в лифте",
+    "category": "В городе",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.51
+  },
+  {
+    "id": "polling-booth",
+    "name": "За ширмой",
+    "category": "В городе",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.56
+  },
+  {
+    "id": "store-bikes",
+    "name": "Велосипеды",
+    "category": "В городе",
+    "width": 1672,
+    "height": 941,
+    "offset": 0.5
+  },
+  {
+    "id": "store-bears",
+    "name": "Магазин игрушек",
+    "category": "В городе",
+    "width": 1672,
+    "height": 941,
+    "offset": 0.5
+  },
+  {
+    "id": "store-office",
+    "name": "Доска объявлений",
+    "category": "В городе",
+    "width": 1672,
+    "height": 941,
+    "offset": 0.5
+  },
+  {
+    "id": "store-tills",
+    "name": "Кассы",
+    "category": "В городе",
+    "width": 1672,
+    "height": 941,
+    "offset": 0.5
+  },
+  {
+    "id": "ilya-sofa",
+    "name": "Зелёный диван",
+    "category": "Дома",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.51
+  },
+  {
+    "id": "ilya-entry",
+    "name": "Прихожая",
+    "category": "Дома",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.6
+  },
+  {
+    "id": "timur-desk",
+    "name": "Рабочий стол",
+    "category": "Дома",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.51
+  },
+  {
+    "id": "timur-monitor",
+    "name": "Монитор",
+    "category": "Дома",
+    "width": 535,
+    "height": 965,
+    "offset": 0.39
+  },
+  {
+    "id": "lounge-wide",
+    "name": "Гостиная",
+    "category": "Дома",
+    "width": 1536,
+    "height": 1024,
+    "offset": 0.5
+  },
+  {
+    "id": "lounge-wide-night",
+    "name": "Гостиная ночью",
+    "category": "Дома",
+    "width": 1536,
+    "height": 1024,
+    "offset": 0.5
+  },
+  {
+    "id": "lounge-sofa",
+    "name": "Диван",
+    "category": "Дома",
+    "width": 1671,
+    "height": 941,
+    "offset": 0.5
+  },
+  {
+    "id": "lounge-sofa-night",
+    "name": "Диван ночью",
+    "category": "Дома",
+    "width": 1670,
+    "height": 942,
+    "offset": 0.5
+  },
+  {
+    "id": "lounge-screen",
+    "name": "Экран",
+    "category": "Дома",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.44
+  },
+  {
+    "id": "lounge-tv-night",
+    "name": "Домашний кинотеатр",
+    "category": "Дома",
+    "width": 1670,
+    "height": 941,
+    "offset": 0.5
+  },
+  {
+    "id": "lounge-vertical",
+    "name": "У окна",
+    "category": "Дома",
+    "width": 941,
+    "height": 1671,
+    "offset": 0.48
+  },
+  {
+    "id": "lounge-vertical-night",
+    "name": "Ночной свет",
+    "category": "Дома",
+    "width": 941,
+    "height": 1671,
+    "offset": 0.48
+  },
+  {
+    "id": "lounge-armchair",
+    "name": "Кресло",
+    "category": "Дома",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.48
+  },
+  {
+    "id": "tiny-kitchen",
+    "name": "Кухня",
+    "category": "Дома",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.52
+  },
+  {
+    "id": "tiny-counter",
+    "name": "На столе",
+    "category": "Дома",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.53
+  },
+  {
+    "id": "tiny-floor",
+    "name": "Под столом",
+    "category": "Дома",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.43
+  },
+  {
+    "id": "forest-clearing",
+    "name": "Поляна",
+    "category": "Природа",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.57
+  },
+  {
+    "id": "forest-canopy",
+    "name": "Кроны деревьев",
+    "category": "Природа",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.29
+  },
+  {
+    "id": "forest-road",
+    "name": "Ночной лес",
+    "category": "Природа",
+    "width": 941,
+    "height": 1670,
+    "offset": 0.53
+  },
+  {
+    "id": "forest-car",
+    "name": "В лесу",
+    "category": "Природа",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.56
+  },
+  {
+    "id": "forest-nest",
+    "name": "Гнездо",
+    "category": "Природа",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.5
+  },
+  {
+    "id": "garage-bay",
+    "name": "Гараж",
+    "category": "Транспорт",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.5
+  },
+  {
+    "id": "garage-golf",
+    "name": "Машина в гараже",
+    "category": "Транспорт",
+    "width": 941,
+    "height": 1671,
+    "offset": 0.53
+  },
+  {
+    "id": "focus-day",
+    "name": "В машине",
+    "category": "Транспорт",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.38
+  },
+  {
+    "id": "focus-night",
+    "name": "В машине ночью",
+    "category": "Транспорт",
+    "width": 941,
+    "height": 1671,
+    "offset": 0.38
+  },
+  {
+    "id": "micro-pilot",
+    "name": "Кабина пилота",
+    "category": "Транспорт",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.44
+  },
+  {
+    "id": "show-flight",
+    "name": "Над городом",
+    "category": "Транспорт",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.36
+  },
+  {
+    "id": "show-stage",
+    "name": "Под софитами",
+    "category": "Сцена",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.57
+  },
+  {
+    "id": "show-tower",
+    "name": "В свете прожектора",
+    "category": "Сцена",
+    "width": 941,
+    "height": 1672,
+    "offset": 0.5
+  }
+]
