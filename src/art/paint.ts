@@ -280,7 +280,7 @@ const cutawayColors={
  timur:['#ffbea8','#eca089','#100d0c','#dfccbd','#8b786a'],
  vlad:['#fabb98','#e09f7d','#171312'],
  'alpha-andrey':['#ffbf95','#e8a37e','#120e10','#918d94','#656166'],
- askar:['#ffc298','#dc976f','#120f11','#222124','#19181b']
+ askar:['#ffc298','#dc976f','#120f11','#232323','#202021']
 }
 function prop(ctx:Ctx,l:Decor,omitBar:boolean){
  const c=catalog(l.set)[l.index]
