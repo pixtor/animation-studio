@@ -162,6 +162,7 @@ const portraits: Record<CharacterId, [number, number, number]> = {
   andrey: [0.59, 97, -549],
   timur: [0.68, 65, -423],
   vlad: [0.74, 124, -391],
+  askar: [0.64, 65, -433],
   'alpha-andrey': [0.7, 96, -503],
 }
 function framing(id: CharacterId, layer: Actor, pose: RigPose, size: number, inverse = false): Framing {
@@ -286,7 +287,7 @@ export function transferPose(a: Actor, target: CharacterId, current: RigPose): R
       const next = inherit(target, structuredClone(after))
       const pose = edited(source, current, next) as RigPose
       // Roll follows the neck of the target when the author did not edit it.
-      // Other face controls share the same scale on all seven characters.
+      // Other face controls share the same scale on all characters.
       pose.q = { ...current.q, roll: current.q.roll === source.q.roll ? next.q.roll : current.q.roll }
       return pose
     }

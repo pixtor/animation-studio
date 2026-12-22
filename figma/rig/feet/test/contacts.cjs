@@ -12,12 +12,12 @@ const P=require(path.join(root,'src/rig/places.ts'));
 const R=require(path.join(root,'src/rig/index.ts'));
 const L=require(path.join(root,'src/data/locations.json'));
 const [test='places',opt='native',...rest]=process.argv.slice(2);
-const models=opt==='all'?['native','run','court','il','iv','an','tm','tm-resort','vl','aa']:opt.split(',');
+const models=opt==='all'?['native','run','court','il','iv','an','tm','tm-resort','vl','aa','ak']:opt.split(',');
 const owners=R.characters.map(p=>p.id).concat('emil-r','timur-r');
 const names=process.env.FEET_ACTORS?.split(',')||owners;
 const round=n=>Math.round(n*1000)/1000;
 const legs=['ll','rl'];
-const native={emil:'run','emil-r':'run',ilya:'il',ivan:'iv',timur:'tm','timur-r':'tm-resort',andrey:'an','alpha-andrey':'aa',vlad:'vl'};
+const native={emil:'run','emil-r':'run',ilya:'il',ivan:'iv',timur:'tm','timur-r':'tm-resort',andrey:'an','alpha-andrey':'aa',vlad:'vl',askar:'ak'};
 const context=(source,flip=false)=>({source,fit:'cover',zoom:1,x:.5,y:.5,flip});
 function persona(name){
  const resort=name.endsWith('-r'),id=resort?name.slice(0,-2):name;

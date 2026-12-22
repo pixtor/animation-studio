@@ -28,7 +28,7 @@ test('solo, duo and trio keep their original centers, baseline and size', () => 
 test('groups keep the whole head, outstretched arms and foreground feet in frame', () => {
   for (const format of all) {
     const [w, h] = formats[format]
-    for (const count of [4, 5, 6, 7]) {
+    for (const count of [4, 5, 6, 7, 8]) {
       for (const baseline of [0.68, 0.86, 0.925]) {
         for (const target of [0.49, 0.7, 0.74]) {
           const size = Math.min(target * h, w * 0.57)
@@ -67,10 +67,10 @@ test('groups keep the whole head, outstretched arms and foreground feet in frame
   }
 })
 
-test('all seven native rigs keep visible faces and feet with the stage camera', () => {
+test('all native rigs keep visible faces and feet with the stage camera', () => {
   for (const format of all) {
     const [w, h] = formats[format]
-    const marks = castMarks(format, 7, h * 0.86, Math.min(h * 0.7, w * 0.57))
+    const marks = castMarks(format, characters.length, h * 0.86, Math.min(h * 0.7, w * 0.57))
     for (const [i, mark] of marks.entries()) {
       const id = characters[i].id
       const view = mark.x < w / 2 ? 7 : mark.x > w / 2 ? 1 : 0

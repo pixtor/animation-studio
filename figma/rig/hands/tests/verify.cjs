@@ -3,7 +3,7 @@ const engine=require('./engine.cjs')
 const assert=require('node:assert/strict')
 function verify(){
  const [assert,fast]=args
- const ids=['il','iv','an','tm','vl','aa']
+ const ids=caAvailable().map(a=>a.id).filter(k=>k!=='em')
  const tally={actors:ids.length,turns:0,poses:0,cycles:0,edits:0,special:0,gestures:0,objects:0,
               props:0,paired:0,blends:0,emAdapters:0,apertures:0,flat:0,maxGripError:0,maxRunAngle:0}
  const bank=uniHandAssetBank()
@@ -61,7 +61,7 @@ function verify(){
   }
   if(raw)return
   assert.ok(d.first>=0&&d.last>=d.first&&d.parts.slice(d.first,d.last+1).every(p=>p.headPart),tag+' порядок головы')
-  if(['il','tm','vl','an','aa'].includes(rec.actor))
+  if(['il','tm','vl','an','aa','ak'].includes(rec.actor))
     assert.equal(d.parts.filter(p=>p.key==='watch'||p.key==='laWatch').length,1,tag+' часы')
   if(rec.actor==='iv')assert.equal(d.parts.filter(p=>p.key==='chain').length,1,tag+' цепочка')
  }

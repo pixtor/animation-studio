@@ -183,7 +183,7 @@ test('push-ups can be described, programmed and saved on every character',()=>{
  assert.equal(seed.location,'gym-weights')
  const [actor,...others]=cast
  const p:StoryPlan={...seed,cast,provider:'local',beats:[{actor,seconds:2,action:'pushup',parallel:others.map(actor=>({actor,action:'pushup'}))}]}
- assert.equal(atOnce(p.beats[0]).length,7)
+ assert.equal(atOnce(p.beats[0]).length,cast.length)
  const scene=buildScene(p,{fps:12,format:'16:9'})
  const doc=validate(JSON.parse(JSON.stringify({...project('Зал','16:9',12),scenes:[scene]})))
  for(const actor of doc.scenes[0].frames[12].layers){

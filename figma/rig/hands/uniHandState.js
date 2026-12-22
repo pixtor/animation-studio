@@ -7,7 +7,8 @@ const UH_SKIN={
  an:{size:1.02,wrist:20.5, line:2.96,ink:'#120E10',skin:'#FAC29F',dark:'#E2A27F',far:'#DFA785',farDark:'#C18B6A'},
  tm:{size:.95, wrist:16,   line:2,   ink:'#100D0C',skin:'#FFBEA8',dark:'#ECA089',far:'#EDAA93',farDark:'#D08C75'},
  vl:{size:1.06,wrist:20.2, line:2.25,ink:'#171312',skin:'#FABB98',dark:'#E09F7D',far:'#DCA687',farDark:'#BD8464'},
- aa:{size:1.07,wrist:21,   line:2.96,ink:'#120E10',skin:'#FFBF95',dark:'#E8A37E',far:'#E4A97F',farDark:'#C48A62'}
+ aa:{size:1.07,wrist:21,   line:2.96,ink:'#120E10',skin:'#FFBF95',dark:'#E8A37E',far:'#E4A97F',farDark:'#C48A62'},
+ ak:{size:.95, wrist:16,   line:2.2, ink:'#120F11',skin:'#FFC298',dark:'#DC976F',far:'#E8AA80',farDark:'#CF8258'}
 };
 const UH_ACT={
  free:'Свободная кисть',fist:'Кулак',run:'Кулак',open:'5',one:'1',offer:'Предлагает',

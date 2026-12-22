@@ -1,4 +1,4 @@
-export type CharacterId='emil'|'ilya'|'ivan'|'andrey'|'alpha-andrey'|'timur'|'vlad'
+export type CharacterId=keyof typeof import('./plan.json')['actors']
 export type Limb='ra'|'la'|'rl'|'ll'
 export type RigPoint = [number, number]
 export type RigBone = {swing:number;fold:number;roll:number;pin:boolean;anchor:number;aim:RigPoint|null;reverse:boolean;layer:string;lenA?:number;lenB?:number;pole?:number;projLock?:boolean}

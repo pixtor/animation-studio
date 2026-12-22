@@ -587,7 +587,8 @@ async function castEditor(browser, url) {
   const picker = page.locator('.cast-grid')
   await snapshot(page, 'cast')
   const all = await picker.locator('small').allTextContents()
-  assert.equal(new Set(all).size, 7)
+  assert.equal(new Set(all).size, 8)
+  assert.ok(all.includes('Аскар'))
   for (const name of [...all.filter((n) => n !== 'Иван'), 'Иван']) {
     if (!(await picker.count())) await button(page, 'Заменить персонажа').tap()
     await button(picker, name).tap()
@@ -643,7 +644,7 @@ async function castEditor(browser, url) {
   await verifyMovie(page, reference, absent, movie)
   await page.close()
   console.log(
-    'Cast · seven characters, scene changes, phone and landscape layouts plus a decoded three-character MP4 passed',
+    'Cast · eight characters, scene changes, phone and landscape layouts plus a decoded three-character MP4 passed',
   )
 }
 

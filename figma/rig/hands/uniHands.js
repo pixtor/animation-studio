@@ -10,6 +10,7 @@ function uniHandWatch(rec,d,st,original){
  const arm=d.sol.limbs[k];
  const V={back:under,oblique:arc,edge:!under&&!arc},A={screen:mirror,left:true};
  const b={w:arm.w,b:toUnit(arm.e,arm.w)};
+ if(id==='ak')return akDial(V,A,k,b,under?'open':'free');
  if(id==='tm')return tmDial(V,A,k,b,under?'open':'free');
  if(id==='il'){
    const watch=ilWatch(V,A,k,b,under?'open':'free');
@@ -32,9 +33,9 @@ function uniHandWatch(rec,d,st,original){
 }
 function uniHandBridge(st,arm){
  const {id,k,wrist,c}=st;
- if(st.custom||st.t.flat||!['il','tm','an','aa'].includes(id))return null;
+ if(st.custom||st.t.flat||!['il','tm','ak','an','aa'].includes(id))return null;
  const theta=Math.abs(normalizeDeg(ang(sub2(arm.w,arm.e))-90-arm.thetaEnd));
- if(theta<(id==='il'?78:id==='tm'?22:14))return null;
+ if(theta<(id==='il'?78:id==='tm'||id==='ak'?22:14))return null;
  // Небольшой округлый сустав за кистью. При сгибе внутреннюю часть
  // перекрывает предплечье, внешнюю защищает обводка со стороны мизинца.
  const r=c.wrist-.2;

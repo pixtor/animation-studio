@@ -1,6 +1,6 @@
 function caPlaceThigh(parts,opt,id){
  const side=opt.forwardLeg;
- if(!skFeet.includes(side)||id==='il'||id==='tm')return parts;
+ if(!skFeet.includes(side)||id==='il'||id==='tm'||id==='ak')return parts;
  const bone=/^(?:(?:rl|ll)(?:Leg|Hem|Shoe|Knee)|(?:shoe|leg)(?:rl|ll))$/;
  const match=t=>bone.test(t.key)&&(t.key.startsWith(side)||t.key.endsWith(side));
  const thigh=parts.filter(match),rest=parts.filter(t=>!match(t));

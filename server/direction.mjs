@@ -1,4 +1,5 @@
 import {z} from 'zod'
+import dictionary from '../src/rig/plan.json' with {type:'json'}
 import {askForJSON} from './provider.mjs'
 import {HttpError} from './errors.mjs'
 import {motionError,preferRevision} from './movement.mjs'
@@ -19,7 +20,7 @@ const options=z.strictObject({
    id:z.string().max(64),pose:z.record(z.string(),z.unknown()),
    x:z.number().min(-10).max(10),y:z.number().min(-10).max(10),scale:z.number().min(.01).max(16),
    flip:z.boolean(),angle:z.number().min(-3600).max(3600)
- })).max(7).optional(),
+ })).max(Object.keys(dictionary.actors).length).optional(),
  draft:shotPlan.optional()
 })
 export function parseDirection(input){

@@ -56,7 +56,7 @@ function uniHandBinding(rec,k,t){
  if(!id||id==='em'||t.prop||t.flat||t.between||rec.u?.pair)return null;
  let type=g;
  if(id==='aa'&&rec.opt?.pockets)type='pocket';
- else if(g==='phone')type=id==='il'||id==='tm'?'mobile':id==='iv'||id==='vl'?'narrow':'phone';
+ else if(g==='phone')type=id==='il'||id==='tm'||id==='ak'?'mobile':id==='iv'||id==='vl'?'narrow':'phone';
  if(!Object.prototype.hasOwnProperty.call(UH_CONTACTS,type))return null;
  const base=uniHandBase(rec,k);
  if(t.p!==base.p||t.v!==base.v)return null;

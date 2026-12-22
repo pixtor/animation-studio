@@ -255,7 +255,7 @@ export function faceMotion(p: RigPose, c: Cue): RigPose {
       break
     }
     case 'grin':
-      // The wide vowel exposes teeth on all seven rigs. The smile preset
+      // The wide vowel exposes teeth on all rigs. The smile preset
       // leaves a dark gap in the bearded and broad-jawed drawings.
       mouth(3, 32, 55, 50, 33)
       break

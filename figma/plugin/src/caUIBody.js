@@ -36,7 +36,7 @@ function caFigureUI(){
    if(c.pin)s+=caField('Опора по X','x',c.aim[0],-400,1260,'px')+caField('Опора по Y','y',c.aim[1],-300,1450,'px');
    else s+=caField(leg?'Бедро':'Плечо','swing',j.swing,-180,180,'°')+caField(leg?'Колено':'Локоть','fold',j.fold,-155,155,'°');
    s+=caField(leg?'Щиколотка':'Кисть','roll',j.roll,-180,180,'°');
-   if(leg&&[3,4,5].includes(S.view)&&['il','tm','an','aa'].includes(id))s+=caField('Подошва','sole',S.opt.soles?.[k]||0,0,100);
+   if(leg&&[3,4,5].includes(S.view)&&['il','tm','an','aa','ak'].includes(id))s+=caField('Подошва','sole',S.opt.soles?.[k]||0,0,100);
    if(!c.pin)s+=btn(advanced?'Скрыть проекцию':'Проекция в глубину','advanced','flat')+(advanced?caField('Выше сгиба','lenA',(c.lenA||1)*100,30)+caField('Ниже сгиба','lenB',(c.lenB||1)*100,30):'')
  }
  if(!body)s+=leg?uniShoeUI(k):uniHandUI(k);

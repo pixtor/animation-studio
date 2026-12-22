@@ -10,11 +10,13 @@ const UNI_F_STYLES=[
  {id:'tm',name:'Тимур · кеды с накладкой',max:46,toe:18,roll:38},
  {id:'tm-resort',name:'Тимур · низкие кеды хаки',max:46,toe:18,roll:38},
  {id:'vl',name:'Влад · белые кроссовки',max:43,toe:16,roll:35},
- {id:'aa',name:'Альфа-Андрей · кеды на толстой подошве',max:47,toe:18,roll:38}
+ {id:'aa',name:'Альфа-Андрей · кеды на толстой подошве',max:47,toe:18,roll:38},
+ {id:'ak',name:'Аскар · зелёные кроссовки',max:46,toe:18,roll:38}
 ];
 const UNI_F_SIDE=['rl','ll'];
 const UNI_F_CACHE={skin:null,assets:new Map(),frames:new Map()};
 function uniFAvailable(style){
+ if(style.id==='ak')return typeof akShoe==='function'&&typeof akMeta==='function'
  return style.id!=='tm-resort'||typeof uniTimurKeds==='function'
 }
 function uniFDefault(actor,outfit){
@@ -106,16 +108,17 @@ function uniFNative(t){
  const pitch=direct?0:t.pitch||(reveal?-6-reveal*.48:0);
  const opt={soles:{[k]:reveal}};
  let layer;
- if(model==='il'||model==='tm'||model==='tm-resort'){
+ if(model==='il'||model==='tm'||model==='ak'||model==='tm-resort'){
   const V=ilView(view),S={...ilSide(V,k),far};
-  layer=model==='il'?ilShoe(V,S,k,opt):model==='tm-resort'?uniTimurKeds(V,S,k,opt):tmShoe(V,S,k,opt)
+  layer=model==='ak'?akShoe(V,S,k,opt):model==='il'?ilShoe(V,S,k,opt):model==='tm-resort'?uniTimurKeds(V,S,k,opt):tmShoe(V,S,k,opt)
  }else if(model==='an'||model==='aa'){
   const V=anSelect(view);
   layer=(model==='an'?anShoe:aaShoe)(k,V,far,opt)[0]
  }else if(model==='iv')layer=ivShoe(view,k,far,pitch)[0];
  else layer=vlShoe(view,k,far&&t.moving,pitch)[0];
  const paths=layer.paths.map(p=>{const {d,...style}=p;return {...style,v:cPath(d,offset(0,0))}});
- const geom=({il:ilMeta,iv:ivMeta,an:anMeta,tm:tmMeta,'tm-resort':tmMeta,vl:vlMeta,aa:aaMeta})[model](view).limbs[k];
+ const meta=model==='ak'?akMeta:({il:ilMeta,iv:ivMeta,an:anMeta,tm:tmMeta,'tm-resort':tmMeta,vl:vlMeta,aa:aaMeta})[model];
+ const geom=meta(view).limbs[k];
  return {paths,contacts:geom.contacts}
 }
 function uniFAsset(t,source){

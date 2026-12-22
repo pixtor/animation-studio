@@ -104,5 +104,16 @@
       "caActoraa6",
       "caActoraa7"
     ]
+  },
+  "ak": {
+    "title": "Аскар",
+    "folder": "askar",
+    "parts": [
+      "caHeadak",
+      "caActorakShoe",
+      "caActorakBody",
+      "caActorakClothes",
+      "caActorakMotions"
+    ]
   }
 }

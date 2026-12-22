@@ -67,7 +67,7 @@ function uniFMoved(layer,m){
  return {...layer,paths:layer.paths.map(p=>({...p,d:cData(cPath(p.d,m))}))}
 }
 function uniFSock(leg,style,actor,outfit){
- const w=actor==='iv'?23:actor==='tm'?21:18;
+ const w=actor==='iv'?23:actor==='tm'||actor==='ak'?21:18;
  const angle=ang(sub2(leg.w,leg.e))-90,m=spinM([0,0],angle,leg.w);
  const ink=actor==='iv'?'#181418':'#292328';
  const top=actor==='tm'&&outfit==='resort'?-15:-31;

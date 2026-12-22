@@ -15,7 +15,7 @@ const names:Record<CharacterId,string>={
  'alpha-andrey':String.raw`альфа[\s-]*андре[йяюем]+`,
  emil:'эмил(?:ь|я|ю|ем|е)',ilya:'иль(?:я|е|ю|и|ёй|ей|ею|ёю)',
  ivan:'иван(?:а|у|ом|е)?',andrey:'андре(?:й|я|ю|ем|е)',
- timur:'тимур(?:а|у|ом|е)?',vlad:'влад(?:а|у|ом|е)?'
+ timur:'тимур(?:а|у|ом|е)?',vlad:'влад(?:а|у|ом|е)?',askar:'аскар(?:а|у|ом|е)?'
 }
 const tokens=(Object.entries(names) as [CharacterId,string][]).map(([id,source])=>
  [id,new RegExp('(?<![\\p{L}\\p{N}_])(?:'+source+')(?![\\p{L}\\p{N}_])','iu')] as const)

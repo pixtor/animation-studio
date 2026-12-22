@@ -11,7 +11,7 @@ const limbFields={
 const arm=z.strictObject(limbFields).partial()
 const leg=z.strictObject({
  ...limbFields,
- shoe:z.enum(['native','run','court','il','iv','an','tm','tm-resort','vl','aa']),
+ shoe:z.enum(['native','run','court','il','iv','an','tm','tm-resort','vl','aa','ak']),
  plant:z.enum(['ankle','sole','heel','toe','free']),
  rock:finite(-100,100),tip:finite(-14,21),flex:finite(-18,54)
 }).partial()
@@ -24,7 +24,7 @@ export const bodySchema=z.strictObject({spine,ra:arm,la:arm,rl:leg,ll:leg}).part
 export const bodyPrompt=`body — изменение скелета на ключе. Передавай только нужные части. ra/la — правая/левая рука самого героя, rl/ll — ноги. Во фронте правая рука слева. Координаты относятся к фигуре до зеркалирования слоя.
 spine:{hip,waist,chest,neck,x,y}. Наклоны таза, поясницы, груди, шеи в градусах относительно предыдущего звена, плюс по часовой. x,y — сдвиг всей фигуры в долях кадра (±0.45).
 Любая конечность:{upper,lower,roll,to,pin,bend}. upper и lower — направления плеча/бедра и предплечья/голени в кадре (0 вправо, 90 вниз, −90 вверх, 180 влево). roll — поворот кисти или стопы от нейтрали по часовой. Вместо углов задай to — цель центра хвата или опоры стопы. [x,y] в долях рамки 854×1012 от левого верхнего угла, центр [0.5,0.5], либо одно из имён ear, otherEar, temple, forehead, crown, cheek, nose, mouth, chin, neck, chest, heart, waist, belt, hip, otherHip, shoulder, otherShoulder, thigh, otherThigh, knee, otherKnee, ankle, otherAnkle, otherHand, otherElbow, floor. other — противоположная сторона. bend:1 или -1 выбирает сторону сгиба при наведении. pin:true закрепляет, false снимает опору. to закрепляет по умолчанию. Не переназначай руки на общем грифе.
-Для ног есть plant:sole|heel|toe|ankle|free, rock от −100 (пятка) до 100 (носок), flex от −18 до 54 и tip от −14 до 21 сгибают подошву и мысок, shoe:native|run|court|il|iv|an|tm|tm-resort|vl|aa. Пример {"spine":{"waist":9},"ra":{"to":"ear"},"ll":{"plant":"sole"}}.`
+Для ног есть plant:sole|heel|toe|ankle|free, rock от −100 (пятка) до 100 (носок), flex от −18 до 54 и tip от −14 до 21 сгибают подошву и мысок, shoe:native|run|court|il|iv|an|tm|tm-resort|vl|aa|ak. Пример {"spine":{"waist":9},"ra":{"to":"ear"},"ll":{"plant":"sole"}}.`
 
 const arms=['ra','la']
 const legs=['rl','ll']
@@ -53,6 +53,7 @@ const face={
  andrey:[92,75,257,93,27,97,15],
  timur:[76,58,227,81,19,78,17],
  vlad:[71,62,205,69,27,86,30],
+ askar:[70,84,241,80,12,102,46],
  'alpha-andrey':[79,67,229,88,18,90,19]
 }
 const yaw=[0,22.5,45,67.5,90,135,180,225,270,292.5,315,337.5]
@@ -81,7 +82,7 @@ function targetAt(id,p,d,k,to){
  const a=right?'ra':'la',o=right?'la':'ra'
  const l=right?'rl':'ll',r=right?'ll':'rl'
  const front=-Math.sin(p.view*Math.PI/4)
- const depth={emil:69,ilya:58,ivan:84,andrey:71,timur:69,vlad:96,'alpha-andrey':76}[id]
+ const depth={emil:69,ilya:58,ivan:84,andrey:71,timur:69,vlad:96,askar:69,'alpha-andrey':76}[id]
  const lean=p.u.hip+p.u.waist+p.u.chest
  const chest=point(lerp(middle(b.la.s,b.ra.s),body.waist,.39),front*depth,0,lean)
  switch(to){

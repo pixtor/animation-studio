@@ -2,7 +2,7 @@ import type { z } from 'zod'
 import type { CharacterId, RigApi, RigPoint, RigPose } from '../types'
 
 type Landmark='ear'|'otherEar'|'temple'|'forehead'|'crown'|'cheek'|'nose'|'mouth'|'chin'|'neck'|'chest'|'heart'|'waist'|'belt'|'hip'|'otherHip'|'shoulder'|'otherShoulder'|'thigh'|'otherThigh'|'knee'|'otherKnee'|'ankle'|'otherAnkle'|'otherHand'|'otherElbow'|'floor'
-type Shoe='native'|'run'|'court'|'il'|'iv'|'an'|'tm'|'tm-resort'|'vl'|'aa'
+type Shoe='native'|'run'|'court'|'il'|'iv'|'an'|'tm'|'tm-resort'|'vl'|'aa'|'ak'
 type LimbCue={
  upper?:number
  lower?:number
