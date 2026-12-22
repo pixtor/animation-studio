@@ -5,8 +5,8 @@ const aliases=[
  [/альфа/u,'alpha-andrey'],[/эмил/u,'emil'],[/иль/u,'ilya'],[/иван/u,'ivan'],[/андре/u,'andrey'],[/тимур/u,'timur'],[/влад/u,'vlad']
 ]
 const props=[[/круж/,3],[/кокос/,8],[/стакан/,9],[/смарт/,10],[/кошел/,11],[/купюр/,12],[/ключ/,13],[/фонар/,14],[/морожен/,15],[/кофе/,16],[/газиров/,17],[/микроф/,18],[/^роз/,19],[/сабл/,21],[/лазер/,22],[/дерев/,23],[/меч/,20],[/баскет/,24],[/волей/,26],[/теннис/,27],[/мяч/,25],[/ракет/,28],[/^бит/,29],[/клави/,30],[/мыш/,31],[/геймпад/,32],[/планш/,33],[/блокно/,34],[/книг/,35],[/каранд/,36],[/фото/,37],[/кисть/,38],[/синтез/,39]]
-export function localPlan({prompt,cast,location}){
- const beats=[],bg=location||places.find(([r])=>r.test(prompt))?.[1]||'park-walk'
+function parseActions(prompt,cast){
+ const beats=[]
  let who=cast[0],duration=0
  function add(action,seconds,opt={}){
   if(beats.length>=16||duration+seconds>36)return
@@ -47,8 +47,13 @@ export function localPlan({prompt,cast,location}){
   else if(/^(?:подтягив|турник)/u.test(w))add('pullup',2.4)
   else {const prop=props.find(([r])=>r.test(w))?.[1];if(prop)add('hold',1.8,{prop})}
  }
- const simultaneous=localMotions(prompt,cast,bg,beats)
- if(!beats.length&&!simultaneous){add('look',1);add('nod',.9)}
+ return beats
+}
+export function localPlan({prompt,cast,location}){
+ const beats=parseActions(prompt,cast)
+ const bg=location||places.find(([r])=>r.test(prompt))?.[1]||'park-walk'
+ const simultaneous=localMotions(prompt,cast,bg,beats,parseActions)
+ if(!beats.length&&!simultaneous)beats.push({actor:cast[0],action:'look',seconds:1},{actor:cast[0],action:'nod',seconds:.9})
  const line=prompt.split(/[.?!\n«“"]/u)[0].trim().replace(/\s+(?:и\s+)?(?:сказал|говорит|ответил|спросил)\W*$/iu,'')
  const title=line.length<=55?line:line.slice(0,54).replace(/\s+\S*$/u,'')+'…'
  return {title:title||'Новая сцена',location:bg,beats,...simultaneous}

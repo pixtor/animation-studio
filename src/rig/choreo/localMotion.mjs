@@ -1,5 +1,5 @@
 import {motionIntent} from './motionIntent.mjs'
-import {lane} from './motions.mjs'
+import {lane,motions,motionInfo,sharesLane,trackLimit} from './motions.mjs'
 
 // A real editable example: inverse roles use the actor's near arm and wait
 // for the partner. The signs remain independent of shoulders and dialogue.
@@ -61,6 +61,44 @@ export function greeting(actor='emil',location='park-walk'){
   ]}]
  }
 }
+const normalize=s=>s.toLowerCase().replaceAll('ё','е')
+const names=new Map(motions.flatMap(m=>[[normalize(m.name),m.id],[normalize(m.id),m.id]]))
+// Prefer complete names ("улыбнуться во весь рот" precedes "улыбнуться").
+// Treat catalogue labels as data, and match identifiers as whole words too.
+const labels=new RegExp([...names.keys()].sort((a,b)=>b.length-a.length)
+ .map(s=>s.replace(/[\\^$.*+?()[\]{}|]/gu,'\\$&')).join('|'),'gu')
+const aliases=[
+ [/поднос\p{L}*\s+микрофон(?:\s+к\s+(?:губам|рту))?/gu,'micSpeak'],
+ [/(?:поднос\p{L}*|прижима\p{L}*)\s+(?:телефон|смартфон)\s+к\s+уху/gu,'phoneCall'],
+ [/(?:проверя\p{L}*|смотр\p{L}*\s+(?:в|на))\s+(?:телефон|смартфон)/gu,'phoneCheck'],
+ [/(?:набира|печата)\p{L}*\s+сообщение/gu,'phoneType'],
+ [/показыва\p{L}*\s+экран(?:\s+телефона)?/gu,'showScreen'],
+ [/(?:барабанит|стучит)\s+пальцами(?:\s+по столу)?/gu,'fingerDrum'],
+ [/стучит\s+пальцем(?:\s+по столу)?/gu,'tableTap'],
+ [/кладет\s+руку\s+на\s+стол/gu,'deskRest'],
+ [/подается\s+к\s+собеседнику/gu,'leanIn'],
+ [/приподнима\p{L}*\s+одну\s+бровь|поднима\p{L}*\s+одну\s+бровь/gu,'oneBrow'],
+ [/усмеха\p{L}*/gu,'smirk'],
+ [/показыва\p{L}*\s+кавычки/gu,'airQuotes'],
+ [/просит\s+слово/gu,'requestFloor'],
+ [/подмигива\p{L}*/gu,'wink'],
+ [/закатыва\p{L}*\s+глаза/gu,'eyeRoll'],
+ [/пожима\p{L}*\s+плеч\p{L}*/gu,'shoulderLift'],
+]
+function catalogueHits(line){
+ let remaining=normalize(line)
+ const hits=[]
+ function take(pattern,id){
+  remaining=remaining.replace(pattern,(text,i)=>{
+   if(/[\p{L}\d_]$/u.test(remaining.slice(0,i))||/^[\p{L}\d_]/u.test(remaining.slice(i+text.length)))return text
+   if(!/(?:^|\s)(?:не|без)\s+$/u.test(remaining.slice(0,i)))hits.push({motion:id??names.get(text),index:i})
+   return ' '.repeat(text.length)
+  })
+ }
+ take(labels)
+ for(const [pattern,id] of aliases)take(pattern,id)
+ return {hits:hits.sort((a,b)=>a.index-b.index),remaining}
+}
 const hints=[
  [/распальцов|игра\p{L}*\s+пальц|переб[иое]\p{L}*\s+пальц/iu,'fingerPlay'],
  [/помаш|помах|маха|маш(?:ет|ут|и)|приветству/iu,'wave'],
@@ -96,7 +134,7 @@ const hints=[
 const sideOf=(s,defaultSide)=>/лев(?:ая|о|ую|ой|ыми?|ых|ые)/iu.test(s)?'left':/прав(?:ая|о|ую|ой|ыми?|ых|ые)/iu.test(s)?'right':defaultSide
 // Keep the sequential local interpreter for multi-sentence stories. Here we
 // only combine unambiguous simultaneous actions in one short instruction.
-export function localMotions(prompt,cast,location,beats){
+export function localMotions(prompt,cast,location,beats,parseActions){
  const intent=motionIntent({prompt,cast})
  const line=intent.request.trim().replace(/[.!?]+$/u,'')
  if(/[.!?\n]|затем|после этого|потом|далее|после чего/iu.test(line))return
@@ -105,37 +143,46 @@ export function localMotions(prompt,cast,location,beats){
   const greeting=mutualGreeting(line)
   if(greeting)return pairedGreeting(cast,greeting,location)
  }
- if(beats.some(b=>!['speak','idle','walk','run','wave','like','point','laugh','blink','nod','look','turn'].includes(b.action)))return
+ const {hits,remaining}=cast.length===1?catalogueHits(line):{hits:[],remaining:line}
+ // Words like "микрофон" inside a known motion must not also create a
+ // second generic action. Preserve unrelated actions in longer scenarios.
+ const actions=hits.length&&parseActions?parseActions(remaining,cast):beats
+ if(actions.some(b=>!['speak','idle','walk','run','wave','like','point','laugh','blink','nod','look','turn'].includes(b.action)))return
  if(intent.signs&&intent.together&&cast.length>=2&&!words&&!beats.some(b=>['walk','run'].includes(b.action)))
    return pairedSigns(cast,location,intent,/по очереди/iu.test(line))
  if(cast.length!==1||!line||beats.filter(b=>b.action==='speak').length>1)return
  const side=sideOf(line,'right')
  const tracks=[]
  function add(t){
-   if(!tracks.some(o=>lane(o)===lane(t)))tracks.push(t)
+   if(tracks.length<trackLimit&&!tracks.some(o=>sharesLane(o,t)))tracks.push(t)
  }
- for(const [test,motion] of hints){
-  const found=test.exec(line)
-  if(!found)continue
-  const phrase=line.slice(0,found.index).split(/,|\sи\s/u).at(-1)+line.slice(found.index).split(/,|\sи\s/u)[0]
-  const localSide=sideOf(phrase,side)
+ function gesture(motion,index){
+  const phrase=line.slice(0,index).split(/,|\sи\s/u).at(-1)+line.slice(index).split(/,|\sи\s/u)[0]
+  const localSide=sideOf(phrase,'right')
   add({motion,side:localSide})
   if(/обе(?:ими)?\s+рук|двумя\s+рук/iu.test(phrase)&&lane({motion}).includes('.'))add({motion,side:localSide==='left'?'right':'left'})
  }
+ for(const hit of hits)gesture(hit.motion,hit.index)
+ for(const [test,motion] of hints){
+  const found=test.exec(remaining)
+  if(found)gesture(motion,found.index)
+ }
  if(!tracks.length)return
- const moving=beats.find(b=>b.action==='walk'||b.action==='run')
+ const moving=actions.find(b=>b.action==='walk'||b.action==='run')
  const walk=moving&&!tracks.some(t=>lane(t)==='legs')
- if(!walk&&tracks.length===1&&['wave','nod','blink','smile'].includes(tracks[0].motion)&&!words&&!/рук|влево|вправо/iu.test(line))return
+ if(!hits.length&&!walk&&tracks.length===1&&['wave','nod','blink','smile'].includes(tracks[0].motion)&&!words&&!/рук|влево|вправо/iu.test(line))return
  for(const t of tracks.slice()){
    const hand=t.side
    if(lane(t)==='arm.'+hand&&t.motion==='wave'&&!intent.onlyDigits)add({motion:'palm',side:hand,start:.15,end:.84})
    if(lane(t)==='hand.'+hand&&!intent.onlyDigits){
-     add({motion:t.motion==='point'?'reach':t.motion==='thumbsUp'?'present':'raise',side:hand})
+     const atTable=['fingerDrum','tableRest','tableTap'].includes(t.motion)
+     add({motion:atTable?'deskRest':t.motion==='point'?'reach':t.motion==='thumbsUp'?'present':'raise',side:hand})
      t.start=.14;t.end=.89
    }
  }
  const seconds=Math.max(words?.seconds||0,tracks.some(t=>t.motion==='fingerPlay')?3.4:walk?2.8:1.9)
- const beat={actor:cast[0],action:walk?moving.action:'pose',view:walk?(side==='right'?7:1):0,seconds,tracks}
+ const focus=tracks.find(t=>['props','dialogue'].includes(motionInfo[t.motion].group)||t.motion==='deskRest')
+ const beat={actor:cast[0],action:walk?moving.action:'pose',view:walk||focus?((focus?.side??side)==='right'?7:1):0,seconds,tracks}
  if(words)beat.text=words.text
  return {beats:[beat]}
 }
