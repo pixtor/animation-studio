@@ -36,7 +36,9 @@ async function test(timeline){
    createFrame:()=>make('FRAME'),createSection:()=>make('SECTION'),createText:()=>make('TEXT'),
    createVector:()=>make('VECTOR'),createRectangle:()=>make('RECTANGLE'),createComponent:()=>make('COMPONENT'),
    combineAsVariants:(a,p)=>group(a,p,'COMPONENT_SET'),group:(a,p)=>group(a,p,'GROUP'),
-   getNodeByIdAsync:async id=>nodes.get(id),loadFontAsync:async()=>{},setCurrentPageAsync:async()=>{},
+   getNodeByIdAsync:async id=>nodes.get(id),loadFontAsync:async()=>{},
+   createPage:()=>assert.fail('В проекте доступны только три существующие страницы'),
+   setCurrentPageAsync:async current=>assert.equal(current,page),
    viewport:{scrollAndZoomIntoView(){}},
  }
  const {akInstall,skGetMeta,skSetMeta,caGet,caPick,caSource,skRunChecks,hfTimeAt}=compile(figma)
@@ -58,6 +60,8 @@ async function test(timeline){
  assert.equal(revision,7);assert.equal(nav.cavlHome,v.id);assert.equal(refs.vlBody,'old')
  assert.equal(result.existing,false);assert.equal(result.play,timeline)
  const section=nodes.get(result.id)
+ assert.equal(section.parent,page)
+ assert.deepEqual(page.children,[v,reserved,section])
  assert.equal(section.x,v.x);assert(section.y>reserved.y+reserved.height)
  assert.equal(section.children.length,8)
  for(const [key,count] of [['akHead',12],['akBody',8]]){

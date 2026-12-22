@@ -6,7 +6,7 @@
   "ui": "ui.html",
   "menu": [
     { "name": "Редактор персонажей", "command": "studio" },
-    { "name": "Аскар · Добавить или открыть лист", "command": "askar-sheet" }
+    { "name": "Аскар · Открыть или добавить секцию", "command": "askar-sheet" }
   ],
   "editorType": [
     "figma"

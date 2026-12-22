@@ -1,4 +1,4 @@
-// Лист живёт в том же макете, что и остальные актёры. Создаём только новую
+// Аскар живёт в том же макете, что и остальные актёры. Создаём только новую
 // секцию, а ссылки на неё публикуем после проверки компонентов и дублей.
 const AK_SHEET='Аскар · Сборка и движение',AK_SIZE=[10550,6890]
 
@@ -9,7 +9,7 @@ function akSpace(page,vlad){
    const busy=page.children.filter(n=>n.x<x+width+120&&n.x+n.width>x-120&&n.y<y+height+120&&n.y+n.height>y-120)
    if(!busy.length)return {x,y}
    y=Math.max(...busy.map(n=>n.y+n.height))+240
-   check(y+height<990000,'На странице нет места под лист Аскара.')
+   check(y+height<990000,'На странице нет места под секцию Аскара.')
  }
 }
 
@@ -186,7 +186,7 @@ async function akFill(section,progress){
 
 async function akInstall(progress=async()=>{}){
  const main=await node(CA_MAIN),page=await node(CA_TWO)
- check(main?.type==='PAGE'&&main.name.startsWith('Эмиль')&&page?.type==='PAGE'&&page.name.includes('Влад'),'Откройте исходный макет с листами Эмиля и Влада.')
+ check(main?.type==='PAGE'&&main.name.startsWith('Эмиль')&&page?.type==='PAGE'&&page.name.includes('Влад'),'Откройте исходный макет с персонажами Эмилем и Владом.')
  await main.loadAsync();await page.loadAsync()
  const vlad=page.children.find(n=>n.type==='SECTION'&&n.name.includes('Влад')&&n.name.includes('Сборка'))
  check(vlad,'Не найден раздел Влада на странице персонажей.')
@@ -216,7 +216,7 @@ async function akInstall(progress=async()=>{}){
  const {nav,refs,play}=links
  for(const [key,id] of Object.entries({...nav,...refs})){
    const n=await node(id)
-   check(n&&!n.removed,'Не найден элемент листа Аскара «'+key+'».')
+   check(n&&!n.removed,'Не найден элемент секции Аскара «'+key+'».')
    if(key==='akHead'||key==='akBody')
      check(n.type==='COMPONENT_SET'&&n.children.length===(key==='akHead'?12:8)&&n.children.every(c=>skGetMeta(c,'caRecord')?.actor==='ak'),'Не удалось проверить компоненты Аскара.')
  }
@@ -233,7 +233,7 @@ async function akBoardCommand(){
  figma.ui.onmessage=m=>{if(m?.close)figma.closePlugin()}
  try{
    const result=await akInstall(async message=>{figma.ui.postMessage({message});await new Promise(ok=>setTimeout(ok,18))})
-   const message=(result.existing?'Лист уже в макете. ':'Лист добавлен. ')+'8 ракурсов, 6 поз, 12 поворотов головы и 18 форм рта. '+(result.play?'Три дубля готовы к Play.':'Редактор без Motion. Сохранены ключи трёх дублей.')
+   const message=(result.existing?'Секция уже в макете. ':'Секция добавлена под Владом. ')+'8 ракурсов, 6 поз, 12 поворотов головы и 18 форм рта. '+(result.play?'Три дубля готовы к Play.':'Редактор без Motion. Сохранены ключи трёх дублей.')
    figma.ui.postMessage({message,done:true,id:result.id})
  }catch(error){figma.ui.postMessage({message:String(error.message||error),done:true})}
 }
