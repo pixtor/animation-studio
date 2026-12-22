@@ -7,6 +7,9 @@ function caExpression(raw){
  q.browL=hdRange(q.browL+a[left?1:0],'browL');q.browR=hdRange(q.browR+a[left?0:1],'browR');
  q.tiltL=hdRange(q.tiltL+a[2],'tiltL');q.tiltR=hdRange(q.tiltR+a[2],'tiltR');q.arch=hdRange(q.arch+a[3],'arch');
  if(!q.voice&&q.mouth===13){q.smile=hdRange(q.smile-10,'smile');q.smirk=hdRange(q.smirk-26,'smirk')}
+ // «Сомнение» и «Грусть» имеют общую основу. Оставляем номер варианта
+ // художнику портрета только в локальном описании мимики.
+ q.mouthIndex=q.mouth;
  q.mouth=CA_MOUTH[q.mouth];
  return q
 }

@@ -198,15 +198,17 @@ function akEye(s,near){
     const gy=anPercent(q,'gazeY'),bound=23*scale-radius-1
     const base=near?[-1,-5,-9,-11,-7][i]:[1,-4,-7,-2][i]
     const dx=base*(1-Math.abs(gx))+gx*bound
-    const px=x+anLimit(dx,-bound,bound),py=y-2+(gy>0?9.5+wide*3:4+wide*7)*gy
+    const px=x+anLimit(dx,-bound,bound),py=y-2+2.2*shut+(gy>0?9.5+wide*3:4+wide*7)*gy
     const pupil=hdMaskDots(hdDotV(px,py,radius,radius),cPath(white,[[1,0,0],[0,1,0]]),.55)
     if(pupil.length&&hdBounds(pupil).h>.35)paths.push(anPaint(cData(pupil),c.ink,'Зрачок'))
     pin['gaze'+side]=pos(px,py)
     paths.push(anLine(local(u),2.1,'Верхнее веко'))
     if(shut<.5&&wide<.5)paths.push(anLine(local('M -23 '+up+' Q -22 -12 -18 -14 M 23 '+up+' Q 22 -12 18 -14'),1.1,'Складка века',c.shade))
   }else{
-    const laughing=q.look===15||q.look===10
-    paths.push(anLine(local(laughing?'M -22 5 Q -1 -14 22 4':'M -23 2 Q 0 11 23 2'),3.1,'Сомкнутые веки'))
+    const lid=q.look===10?
+      anTranslatePath('M 21 -5 L -18 3 L 20 9',0,0,sign,1):
+      q.look===15?'M -22 5 Q -1 -14 22 4':'M -23 2 Q 0 11 23 2'
+    paths.push(anLine(local(lid),3.1,'Сомкнутые веки'))
   }
   const by=131-17*anPercent(q,'brow'+side)-2*wide,tilt=anPercent(q,'tilt'+side)*9
   const arch=anPercent(q,'arch')*7
@@ -265,8 +267,9 @@ function akMouth(s){
   const width=[29,24,31,34,16,11,26,31,19,32,34,36,29,36,31,22,25,18][id]
   const w=width*scale*(1+.22*anPercent(q,'wide')-.17*Math.max(0,s.cheeks))
   const x=profile?-105+w:i===3?Math.max(-102+w,mx):mx
-  const smile=anPercent(q,'smile')*10+([10,11,14,16].includes(id)?6:id===12?-8:id===0?2.8:0)
-  const smirk=anPercent(q,'smirk')*m*10+(id===14?6:0)
+  const doubt=q.mouthIndex===13
+  const smile=anPercent(q,'smile')*10+([10,11,14,16].includes(id)?6:doubt?-3:id===12?-8:id===0?2.8:0)
+  const smirk=anPercent(q,'smirk')*m*10+(id===14?6:doubt?-5:0)
   const top=238-2*j,height=36*j+Math.min(1,j/.12)*(1-j)*5
   const lip=(u,v)=>{
     const amount=(u/32)**2,asym=u>0?-smirk:smirk
@@ -330,6 +333,13 @@ function akBuildHead(view=0,q={}){
     if(i>=3)layers.push(akLocks(s))
     if(i===2)layers.push(anLayer('temples','Виски за дужкой очков',anFill('M 39 82 Q 66 86 83 145 L 69 227 L 48 216 Z',c.hair,2.1,'Висок')))
     if(i<4)layers.push(...akEye(s,false))
+    if(q.sweat){
+      const x=[45,15,-26,-46,-60][i]
+      const drop=d=>anTranslatePath(d,x,114,.89,.89)
+      layers.push(anLayer('detail','Капля пота',
+        anFill(drop('M 0 -18 C -1 -12 -7 -8 -7 -2 C -7 7 6 7 6 -2 C 6 -8 2 -12 0 -18 Z'),'#B3DEE7',1.45,'Капля'),
+        anLine(drop('M -3 0 Q -5 -3 -2 -7'),1.8,'Блик',c.white)))
+    }
     layers.push(...akEye(s,true),akNose(s),akMouth(s),akWhiskers(s),akGlasses(s),...akSideLocks(s))
     if(i<2)layers.push(akEar(i===0?-76:-91,189,-1,i===0?.85:.58,'Дальнее ухо','earFar'))
     layers.push(akEar([76,72,55,26,3][i],189,1,i<2?.92:.72,'Ближнее ухо','ear'),akCap(s))
