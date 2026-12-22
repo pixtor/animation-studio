@@ -28,6 +28,60 @@ function wristAt(target: RigPoint, offset: RigPoint, turn: number): RigPoint {
   return [target[0] - c * offset[0] + s * offset[1], target[1] - s * offset[0] - c * offset[1]]
 }
 
+// Set the same grip projection on the first frame and on the way back.
+// The caller only supplies an empty, unpinned hand for automatic pickup.
+export function prepareProp(actor: CharacterId, p: RigPose, k: Arm, id: string): RigPose {
+  if (!Object.hasOwn(props, id)) return p
+  const { prop } = props[id as Gesture]
+  const v = p.view
+  const side = k === 'ra' ? -1 : 1
+  const d = direction(v, k)
+  const facing = v === 0 || v === 4 ? -d : d
+  const profile = v === 2 || v === 6
+  const near = v < 4 ? k === 'la' : k === 'ra'
+  let dir = d
+  switch (id) {
+    case 'micSpeak':
+    case 'phoneCheck':
+    case 'phoneType':
+    case 'cameraAim':
+    case 'smellRose':
+    case 'consultNotes':
+    case 'drawWallet':
+      dir = facing
+      break
+    case 'phoneCall':
+      dir = profile ? d : -side
+      break
+    case 'showScreen':
+    case 'tokenLift':
+      dir = side
+      break
+  }
+  let view = dir === side ? 4 : 2
+  if (prop === 2 || prop === 28) view = dir === side ? 5 : 1
+  if (prop === 2 && profile) view = near ? 3 : 7
+  const grip = hand(actor, setHand(actor, p, k, { prop, v: view }), k)
+  const u = { ...p.u, fingers: { ...p.u.fingers, [k]: grip } }
+  // Keep open drinks and the ball upright while waiting. The remaining
+  // objects can hang by the thigh without changing the original arm.
+  if (prop !== 3 && prop !== 4 && prop !== 24) return { ...p, u }
+  const held = projectBone(actor, p, k, 90 - d * 4, 90 - d * 72, -d * 90, 1, 0.84)
+  u[k] = held.u[k]
+  if (actor === 'emil') u[k].roll = wrap(u[k].roll - d * 90 - kinematics(actor, held).limbs[k].thetaEnd)
+  return depth({ ...p, u }, k, v === 0 || (v !== 4 && near), false)
+}
+
+function depth(p: RigPose, k: Arm, visible: boolean, overFace: boolean) {
+  const opt = { ...p.opt }
+  const bone = { ...p.u[k], layer: visible ? 'over' : 'far' }
+  opt.layers = { ...(opt.layers || {}), [k]: visible ? 'front' : 'back' }
+  opt.front = { ...(opt.front || {}), [k]: visible }
+  opt.behind = { ...(opt.behind || {}), [k]: !visible }
+  opt.overFace = { ...(opt.overFace || {}), [k]: visible && overFace }
+  return { ...p, opt, u: { ...p.u, [k]: bone } }
+}
+
 export function propMotion(actor: CharacterId, p: RigPose, k: Arm, q: Cue, memo: Memo): RigPose {
   const id = q.id as Gesture
   const { t } = q
@@ -272,11 +326,10 @@ export function propMotion(actor: CharacterId, p: RigPose, k: Arm, q: Cue, memo:
   const start = p.u[k]
   const pitch = wrap(start.roll + start.swing + start.fold - goal.roll - goal.swing - goal.fold)
   bone.roll = wrap(goal.roll + goal.swing + goal.fold + pitch * (1 - w) - bone.swing - bone.fold)
-  bone.layer = visible ? 'over' : 'far'
-  const opt = { ...p.opt }
-  opt.layers = { ...(opt.layers || {}), [k]: visible ? 'front' : 'back' }
-  opt.front = { ...(opt.front || {}), [k]: visible }
-  opt.behind = { ...(opt.behind || {}), [k]: !visible }
-  opt.overFace = { ...(opt.overFace || {}), [k]: visible && overFace }
-  return { ...p, opt, u: { ...p.u, [k]: bone, fingers: { ...p.u.fingers, [k]: h } } }
+  return depth(
+    { ...p, u: { ...p.u, [k]: bone, fingers: { ...p.u.fingers, [k]: h } } },
+    k,
+    visible,
+    overFace,
+  )
 }

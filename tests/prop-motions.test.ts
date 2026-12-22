@@ -4,7 +4,7 @@ import * as rig from '../src/rig'
 import type { RigPoint, RigPose, CharacterId } from '../src/rig'
 import type { Arm, Memo } from '../src/rig/choreo/motionMath'
 import { smooth } from '../src/rig/choreo/motionMath'
-import { propMotion } from '../src/rig/choreo/propMotion'
+import { prepareProp, propMotion } from '../src/rig/choreo/propMotion'
 import catalog from '../src/rig/choreo/propMotions.json'
 import dict from '../src/rig/plan.json'
 
@@ -13,7 +13,7 @@ const ids = Object.keys(catalog) as Id[]
 const distance = (a: RigPoint, b: RigPoint) => Math.hypot(a[0] - b[0], a[1] - b[1])
 function take(actor: CharacterId, p: RigPose, k: Arm, id: Id) {
   const memo: Memo = new Map()
-  const source = rig.setHand(actor, p, k, { prop: catalog[id].prop, v: 2 })
+  const source = prepareProp(actor, p, k, id)
   return {
     source,
     at: (t: number) =>
@@ -35,6 +35,34 @@ function take(actor: CharacterId, p: RigPose, k: Arm, id: Id) {
       ),
   }
 }
+
+test('automatic grips keep drinks and the ball upright, preserve the opposite hand and never mutate the original pose', () => {
+  for (const { id: actor } of rig.characters)
+    for (let v = 0; v < 8; v++)
+      for (const k of ['ra', 'la'] as const) {
+        const other = k === 'la' ? 'ra' : 'la'
+        const p = rig.setHand(actor, rig.neutral(actor, v), other, { prop: 16, v: 4 })
+        const original = structuredClone(p)
+        for (const id of ids) {
+          const prepared = prepareProp(actor, p, k, id)
+          const { prop } = catalog[id]
+          assert.equal(rig.hand(actor, prepared, k).prop, prop)
+          assert.equal(prepared.u[other], p.u[other])
+          assert.equal(prepared.u.fingers![other], p.u.fingers![other])
+          assert.equal(prepared.q, p.q)
+          assert.equal(prepared.view, v)
+          if ([3, 4, 24].includes(prop)) {
+            const { thetaEnd } = rig.kinematics(actor, prepared).limbs[k]
+            const sign = rig.hand(actor, prepared, k).v === 2 ? 1 : -1
+            assert.ok(
+              Math.abs(Math.sin((thetaEnd * Math.PI) / 180) - sign * (k === 'la' ? 1 : -1)) < 0.001,
+              [actor, v, k, id, thetaEnd].join('/'),
+            )
+          } else assert.equal(prepared.u[k], p.u[k])
+        }
+        assert.deepEqual(p, original)
+      }
+})
 
 test('20 distinct prop paths for seven actors, eight body views and both arms keep the opposite grip', () => {
   assert.equal(ids.length, 20)
