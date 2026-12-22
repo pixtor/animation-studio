@@ -153,7 +153,8 @@ function seated(speaker: Speaker, tableId: string) {
   actor.id = speaker
   actor.shadow = false
   actor.scale = leftSeat ? 1.365 : 1.51
-  actor.x = leftSeat ? 448 : 1472
+  // Keep Askar’s fingertips outside Timur’s close-up even during the nod.
+  actor.x = leftSeat ? 448 : 1516
   actor.y = leftSeat ? 745 : 771
   actor.armsOver = leftSeat ? { ra: tableId } : { la: tableId }
   return actor
