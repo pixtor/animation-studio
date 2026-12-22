@@ -19,6 +19,7 @@ import {podcastExample} from '../core/podcast'
 import {twoSlicesExample} from '../core/twoSlices'
 import {express} from '../core/examples/express'
 import {nightWatch} from '../core/examples/nightWatch'
+import {oneTouch} from '../core/examples/oneTouch'
 import {bounds,currentScene,addScene,between,change,copyScene,fit,insertSequence,modal,removeScene,reorderScene,selectedActor,ui,useEditor} from '../core/store'
 import {forgetProject,openSaved,savedProjects,switchProject} from '../core/persistence'
 import type {Saved} from '../core/persistence'
@@ -75,6 +76,7 @@ function ProjectDialog(){
  const [watch,show]=useState<Project>()
  const reel=useMemo(()=>watch?.scenes.flatMap(scene=>scene.frames),[watch])
  const examples=tab==='examples'
+ const beach=useExample(examples,oneTouch,'В одно касание',[[1,24]])
  const forest=useExample(examples,nightWatch,'Ты один?',[[2,11],[1,1]])
  const elevator=useExample(examples,express,'Экспресс',[[0,16],[1,28],[4,10]])
  const slices=useExample(examples,twoSlicesExample,'По два куска',[[2,34]])
@@ -108,7 +110,7 @@ function ProjectDialog(){
   <Segment label="Проекты" value={tab} options={[[ 'cloud','Сервер'],['local','Устройство'],['examples','Примеры']]} onChange={setTab}/>
   {tab==='cloud'?<Cloud/>:tab==='examples'?<>
   <div className="projects-grid demos">
-  {[forest,elevator,slices,podcast,...demos].map(({doc:d,title,poster,retry})=>!d?<div className="example-placeholder" role="status" key={title}>
+  {[beach,forest,elevator,slices,podcast,...demos].map(({doc:d,title,poster,retry})=>!d?<div className="example-placeholder" role="status" key={title}>
     <strong>{title}</strong>
     {retry?<button onClick={retry}>Повторить загрузку</button>:<span>Готовим пример…</span>}
   </div>:<div className="example-card" key={d.id}>

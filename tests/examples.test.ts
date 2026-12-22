@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createCanvas, Path2D } from '@napi-rs/canvas'
+import { oneTouch } from '../src/core/examples/oneTouch'
 import { express } from '../src/core/examples/express'
-import { totalTicks, type Actor, type Frame, type Project } from '../src/core/model'
+import { totalTicks, type Actor, type Frame, type Picture, type Project } from '../src/core/model'
 import { validate } from '../src/core/validation'
 import { hand, resolve } from '../src/rig'
 import { nightWatch } from '../src/core/examples/nightWatch'
@@ -98,4 +99,45 @@ test('The flashlight follows the grip through the pan, turn and reaction', () =>
   assert.equal(count(question.at(-1)!), 0)
   assert.equal(count(finale[8]), 4)
   assert.equal(count(finale.at(-1)!), 8)
+})
+
+test('The beach ball travels from hand to toe to the lens, with no reset of the outfits', () => {
+  const [intro, pass, bounce, last] = silent(oneTouch(), 12, [
+    'В одно касание?',
+    'Давай!',
+    'Ты как?',
+    'А я с каких пор вратарь?',
+  ])
+  const ball = (f: Frame) =>
+    f.layers.find((l): l is Picture => l.kind === 'image' && l.name === 'Пляжный мяч')!
+  const radius = (b: Picture) => (b.w * b.scale) / 2
+  for (const f of [...intro, ...pass, ...bounce, ...last]) {
+    for (const id of ['timur', 'emil']) {
+      const a = actor(f, id)
+      assert.equal(a.rig!.outfit, 'resort')
+      assert.equal(a.movement!.base.outfit, 'resort')
+    }
+  }
+  const release = pass[7],
+    timur = actor(release, 'timur')
+  const fingers = resolve('timur', timur.rig!).hands.ra!
+  const socket = timur.y + (fingers.socket[1] - pivot[1]) * timur.scale
+  assert.ok(Math.abs(ball(release).y + radius(ball(release)) - socket) < 5)
+  const path = pass.slice(7, 25).map(ball)
+  for (let i = 1; i < path.length - 1; i++) {
+    assert.ok(path[i].x > path[i - 1].x)
+    assert.ok(path[i + 1].y - 2 * path[i].y + path[i - 1].y > 0)
+  }
+  const contact = pass[24],
+    emil = actor(contact, 'emil')
+  const toe = resolve('emil', emil.rig!).feet.ll!.bones.E
+  const x = emil.x + (toe[0] - pivot[0]) * emil.scale
+  const y = emil.y + (toe[1] - pivot[1]) * emil.scale
+  assert.ok(
+    Math.abs(Math.hypot(ball(contact).x - x, ball(contact).y - y) - radius(ball(contact))) < 0.01,
+  )
+  const hit = ball(pass.at(-1)!)
+  assert.ok(radius(hit) > Math.hypot(960, 540))
+  assert.ok(Math.abs(radius(hit) - radius(ball(bounce[0]))) < 0.01)
+  assert.ok(!ball(last[0]))
 })
