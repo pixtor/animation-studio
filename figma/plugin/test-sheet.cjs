@@ -82,9 +82,30 @@ async function test(timeline){
    if(timeline)assert.deepEqual(skRunChecks(stage,hfTimeAt(stage),d.clip.seq).problems,[])
    else assert.match(stage.name,/Ключи/)
  }
+ for(const actor of ['tm','kr']){
+   const created=await akInstall(undefined,actor)
+   assert.equal(created.existing,false)
+   const {refs,nav}=skGetMeta(main,'castHome')
+   assert.equal(nav['ca'+actor+'Home'],created.id)
+   const current=nodes.get(created.id)
+   assert.ok(current.y>section.y+section.height)
+   for(const [suffix,count] of [['Head',12],['Body',8]]){
+     const set=nodes.get(refs[actor+suffix])
+     assert.equal(set.children.length,count)
+     for(const m of set.children)assert.equal(caSource(caPick(m)).actor,actor)
+   }
+   for(const key of ['Talk','Walk','Run']){
+     const clip=caGet(nodes.get(nav['ca'+actor+key]))
+     assert.equal(clip.rec.actor,actor)
+     assert.ok(clip.marks.every(p=>p.actor===actor))
+   }
+   const size=nodes.size
+   assert.deepEqual(await akInstall(undefined,actor),{...created,existing:true})
+   assert.equal(nodes.size,size)
+ }
  const count=nodes.size
  assert.deepEqual(await akInstall(),{...result,existing:true})
  assert.equal(nodes.size,count)
- console.log('Аскар · 20 вариантов, 6 поз, 3 дубля, сохранение ссылок и повторное открытие проверены '+(timeline?'с Motion.':'без Motion.'))
+ console.log('Аскар, Тимер, Кореш · по 20 вариантов, 6 поз, 3 дубля, сохранение ссылок и повторное открытие проверены '+(timeline?'с Motion.':'без Motion.'))
 }
 test(true).then(()=>test(false)).catch(error=>{console.error(error);process.exitCode=1})

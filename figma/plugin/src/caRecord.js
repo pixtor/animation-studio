@@ -39,7 +39,11 @@ function caLoop(id,name,view){
  check(Array.isArray(entries)&&entries.length===8,'Движение должно состоять из восьми фаз');
  return uniCastCycle(id,name,view,entries)
 }
-function caHead(id,q,len=4){return {actor:id,q:hdFrom(q),len}}
+function caHead(id,q,len=4){return {actor:id,...(id==='tm'?{outfit:'resort'}:{}),q:hdFrom(q),len}}
+// Until the split, unmarked portraits and classic records represented the hoodie.
+function caSavedActor(rec){
+ return rec?.actor==='tm'&&rec.outfit!=='resort'?{...rec,actor:'kr'}:rec
+}
 function caWithQ(rec,q){
  const s=skCopyData(rec);s.q=hdFrom(q);
  if(s.u)s.u.head=s.q.roll;

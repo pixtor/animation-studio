@@ -18,7 +18,7 @@ async function caInit(pg,app){
   const s=await node(root);if(!s||!s.children)continue;
   const set=skGetMeta(s,'caSet');if(set?.ctrl)caBank.controls[set.ctrl]=set;
   for(const n of s.children){
-   const rec=skGetMeta(n,'caRecord');if(rec)caBank.sets[caSignature(rec)]=n
+   const rec=caSavedActor(skGetMeta(n,'caRecord'));if(rec)caBank.sets[caSignature(rec)]=n
   }
  }
 }
@@ -125,6 +125,8 @@ function caPut(n,d){
 function caGet(n){
  const d=skGetMeta(n,'caData');
  check(d&&d.rec&&d.rec.actor,'Для этой позы нет настроек.');
- d.marks=[];for(let i=0;i<d.chunks;i++)d.marks.push(...(skGetMeta(n,'caKeys'+i)||[]));
+ d.rec=caSavedActor(d.rec)
+ if(d.start)d.start=caSavedActor(d.start)
+ d.marks=[];for(let i=0;i<d.chunks;i++)d.marks.push(...(skGetMeta(n,'caKeys'+i)||[]).map(caSavedActor));
  return d
 }
