@@ -103,6 +103,7 @@ async function test(timeline){
    assert.deepEqual(await akInstall(undefined,actor),{...created,existing:true})
    assert.equal(nodes.size,size)
  }
+ assert.equal(page.name,'Андрей · Тимер · Кореш · Влад · Аскар')
  const count=nodes.size
  assert.deepEqual(await akInstall(),{...result,existing:true})
  assert.equal(nodes.size,count)

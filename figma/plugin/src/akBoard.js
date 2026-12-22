@@ -230,6 +230,11 @@ async function akInstall(progress=async()=>{},actor='ak'){
  const home=skGetMeta(main,'castHome')||{}
  const ready={...home,refs:{...home.refs,...refs},nav:{...home.nav,...nav}}
  if(JSON.stringify(home)!==JSON.stringify(ready))skSetMeta(main,'castHome',ready)
+ // Не переименовываем пользовательские страницы и старые сборки.
+ if(actor!=='ak'&&page.name==='Андрей · Тимур · Влад'&&['tm','kr'].every(id=>
+   page.children.some(n=>n.id===ready.nav['ca'+id+'Home']&&skGetMeta(n,id+'Library')))){
+   page.name='Андрей · Тимер · Кореш · Влад'+(ready.nav.caakHome?' · Аскар':'')
+ }
  page.selection=[section]
  figma.viewport.scrollAndZoomIntoView([section])
  return {existing:!!prev,id:section.id,play}

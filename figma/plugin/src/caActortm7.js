@@ -1,4 +1,4 @@
-// Белые кеды Тимура. Отдельные рант, верх, носок и накладка на подъёме.
+// Белые кеды Кореша. Отдельные рант, верх, носок и накладка на подъёме.
 function tmShoe(V,A,k,opt){
  const c=tmC,S=ilLayer(k+'Shoe',A.left?'Левый кед':'Правый кед')
  const sign=V.edge||V.oblique?V.dir:A.screen
