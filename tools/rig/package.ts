@@ -25,6 +25,7 @@ const names = [
   'hello-alpha-andrey',
   'hello-timur',
   'hello-vlad',
+  'hello-askar',
   'emil-summer-run',
   'timur-summer-walk',
   'emil-iced-drink',
