@@ -1,8 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { castActor, frame, newScene, project } from '../src/core/model'
+import { action, characters, kinematics, neutral } from '../src/rig'
+import { facePoint } from '../src/rig/choreo/body.mjs'
+import type { CharacterId } from '../src/rig'
 import type { Actor, Frame } from '../src/core/model'
-import { castReport, replaceRole } from '../src/core/puppets'
+import { castReport, replaceActor, replaceRole } from '../src/core/puppets'
 import { load, change, undo, read } from '../src/core/store'
 import { buildScene } from '../src/rig/storyboard'
 import { validate } from '../src/core/validation'
@@ -10,6 +13,62 @@ import { compileMotion } from '../src/rig/choreo/playMotion'
 
 const actor = (frame: Frame, who: string) =>
   frame.layers.find((l): l is Actor => l.kind === 'actor' && l.character === who)!
+
+test('a guest stays seated at the same tabletop between wide shots, close-ups and hand accents', () => {
+  for (const guest of ['emil', 'ilya'] as const) {
+    const view = guest === 'emil' ? 7 : 1
+    const k = view === 7 ? 'ra' : 'la'
+    const rest = compileMotion(guest, [
+      { motion: 'deskRest' },
+      { motion: 'deskRest', side: 'left' },
+      { motion: 'tableRest' },
+      { motion: 'tableRest', side: 'left' },
+    ])!.sample(action(guest, neutral(guest, view), 'sit', 1), 0.5)
+    const tracks = [
+      { motion: 'tableBeat' as const, side: view === 7 ? ('right' as const) : ('left' as const) },
+    ]
+    const clip = compileMotion(guest, tracks)!
+    function seat(gain: number, at: number, tagged: boolean) {
+      const base = structuredClone(rest)
+      if (tagged) base.details = { ...base.details, support: 'desk' }
+      const a = castActor('16:9', guest, clip.sample(base, at))
+      a.x = 517
+      a.y = 815 * gain
+      a.scale = 1.5 * gain
+      a.id = guest
+      a.shadow = false
+      a.movement = { id: 'clip', at, tracks, base, actor: guest }
+      return a
+    }
+    function height(a: Actor) {
+      const base = a.movement!.base
+      const { body, limbs } = kinematics(a.character, base)
+      const crown = facePoint(a.character, base, body.head, k === 'ra' ? -1 : 1, 'crown')
+      const y = (n: number) => a.y + (n - 506) * a.scale
+      return [y(limbs[k].w[1]), y(crown[1])]
+    }
+    function transfer(id: CharacterId, gain: number, at: number, tagged: boolean) {
+      const a = seat(gain, at, tagged)
+      const initial = height(a)
+      replaceActor(a, id)
+      assert.equal(a.movement?.actor, id)
+      for (const [i, y] of height(a).entries())
+        assert.ok(Math.abs(y - initial[i]) < 0.001, [guest, id, gain, at, i, y, initial[i]].join('/'))
+      return a
+    }
+    for (const { id } of characters)
+      for (const gain of [1, 1.82]) {
+        const wide = transfer(id, gain, 0, false)
+        const raised = transfer(id, gain, 0.45, true)
+        assert.equal(wide.y, raised.y)
+        assert.equal(wide.scale, raised.scale)
+        assert.notDeepEqual(wide.rig!.u[k], raised.rig!.u[k])
+        replaceActor(raised, guest)
+        assert.ok(Math.abs(raised.y - 815 * gain) < 0.001)
+        assert.ok(Math.abs(raised.scale - 1.5 * gain) < 0.00001)
+      }
+  }
+})
 const scripted = () =>
   buildScene(
     {

@@ -152,6 +152,7 @@ function seated(speaker: Speaker) {
     ]),
   )!.sample(p, 0.5)
   rest.q.gazeX = emil ? 49 : -49
+  rest.details = { ...rest.details, support: 'desk' }
   const actor = castActor(format, speaker, rest)
   actor.id = speaker
   actor.shadow = false

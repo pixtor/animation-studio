@@ -4,6 +4,7 @@ import {
   action,
   cycle,
   directions,
+  kinematics,
   moods,
   mouths,
   neutral,
@@ -19,6 +20,8 @@ import {
 } from '../rig'
 import type { CharacterId, Limb, RigPose } from '../rig'
 import { exercise } from '../rig/choreo/exercise'
+import { facePoint } from '../rig/choreo/body.mjs'
+import { compileMotion } from '../rig/choreo/playMotion'
 import { pushup, pushupSource } from '../rig/choreo/pushup'
 import { clamp, round } from './model'
 import type { Actor, Body } from './model'
@@ -120,6 +123,36 @@ function limbs(id: CharacterId, pose: RigPose, changes: Changes) {
 type Framing = { scale: number; x: number; y: number }
 const home: Framing = { scale: 1, x: 0, y: 0 }
 const rails = new Map<CharacterId, Framing>()
+const seats = new Map<string, Framing>()
+// Use the seated reference, never the animated wrist. Otherwise a raised
+// hand in a speaking gesture would pull the entire character down.
+function atDesk(id: CharacterId, view: number): Framing {
+  const key = id + '/' + view
+  const known = seats.get(key)
+  if (known) return known
+  const base = action(id, neutral(id, view), 'sit', 1)
+  const right = view === 7
+  const pose = compileMotion(id, [{ motion: 'deskRest', side: right ? 'right' : 'left' }])!.sample(
+    base,
+    0.5,
+  )
+  const { body, limbs } = kinematics(id, pose)
+  const wrist = limbs[right ? 'ra' : 'la'].w[1]
+  const crown = facePoint(id, pose, body.head, right ? -1 : 1, 'crown')[1]
+  const scale = 420 / (wrist - crown)
+  const result = { scale, x: 0, y: (506 - wrist) * scale }
+  seats.set(key, result)
+  return result
+}
+function deskSupport(a: Actor, base: RigPose) {
+  if (a.set !== 'poses' || a.dock || ![1, 7].includes(base.view) || !base.label?.startsWith('Сидит'))
+    return false
+  if (base.details?.support === 'desk') return true
+  // The first release of the podcast predates the support tag.
+  if (a.shadow || !['emil', 'ilya'].includes(a.id)) return false
+  const { ra, la } = kinematics(a.character, base).limbs
+  return [ra, la].every((arm) => Math.abs(arm.w[1] - arm.e[1]) < 0.01)
+}
 // Beyond a full figure, ease the camera zoom about the face. The linear part
 // stays invertible, including edited layer transforms and transitions into a close-up.
 const portraits: Record<CharacterId, [number, number, number]> = {
@@ -169,7 +202,11 @@ function framePose(actor: Actor, target: CharacterId, pose: RigPose, from?: RigP
   const prior = from ? framing(actor.character, actor, from, actor.scale, true) : home
   const originalScale = actor.scale / prior.scale
   const next = framing(target, actor, pose, originalScale)
+  applyFraming(actor, prior, next)
+}
+function applyFraming(actor: Actor, prior: Framing, next: Framing) {
   if (next.scale === prior.scale && next.y === prior.y && next.x === prior.x) return
+  const originalScale = actor.scale / prior.scale
   const angle = (actor.angle * Math.PI) / 180
   const dx = (next.x - prior.x) * originalScale * (actor.flip ? -1 : 1)
   const dy = (next.y - prior.y) * originalScale
@@ -254,5 +291,10 @@ export function transferPose(a: Actor, target: CharacterId, current: RigPose): R
       return pose
     }
   }
-  return retarget(a.character, target, current)
+  const next = retarget(a.character, target, current)
+  if (deskSupport(a, current)) {
+    applyFraming(a, atDesk(a.character, current.view), atDesk(target, current.view))
+    return { ...next, details: { ...next.details, support: 'desk' } }
+  }
+  return next
 }
