@@ -3,7 +3,7 @@ import { localFile, readURL } from '../art/resources'
 import * as rig from '../rig'
 import { compileMotion } from '../rig/choreo/playMotion'
 import type { MotionTrack, MotionId, MotionSide } from '../rig/choreo/motions.mjs'
-import { castActor, frame, layerText, makeBackground, project, shape, uid } from './model'
+import { castActor, frame, layerText, makeBackground, project, uid } from './model'
 import type { Actor, Frame, Layer, Project, Scene } from './model'
 import { visemes } from './speech'
 
@@ -74,7 +74,7 @@ const script: Shot[] = [
       move('lookUp', 0.01, 0.44, undefined, 0.62),
       move('ponderNod', 0.21, 0.97, 'right', 0.63),
       move('tableBeat', 0.35, 0.96, 'right', 0.86),
-      move('offerPalm', 0.44, 0.85, 'right'),
+      move('offerPalm', 0.36, 0.92, 'right'),
       move('oneBrow', 0.38, 0.93, 'right'),
       move('blink', 0.31, 0.45),
     ],
@@ -144,13 +144,18 @@ function seated(speaker: Speaker) {
   const emil = speaker === 'emil'
   const view = emil ? 7 : 1
   const p = rig.action(speaker, rig.neutral(speaker, view), 'sit', 1)
+  // Emil rests both forearms with the far one angled into the depth of the
+  // shot. Ilya keeps his right hand on his knee, behind the desktop.
+  const sides: MotionSide[] = emil ? ['right', 'left'] : ['left']
   const rest = compileMotion(
     speaker,
-    (['right', 'left'] as const).flatMap((side) => [
-      move('deskRest', 0, 1, side),
-      move('tableRest', 0, 1, side),
-    ]),
+    sides.flatMap((side) => [move('deskRest', 0, 1, side), move('tableRest', 0, 1, side)]),
   )!.sample(p, 0.5)
+  if (emil) {
+    const far = rig.projectBone(speaker, rest, 'la', 80, 1, -92, 1, 0.6)
+    rest.u.la = { ...far.u.la, layer: 'far' }
+    rest.details = { ...rest.details, watch: 'Обратные ¾' }
+  }
   rest.q.gazeX = emil ? 49 : -49
   rest.details = { ...rest.details, support: 'desk' }
   const actor = castActor(format, speaker, rest)
@@ -161,8 +166,9 @@ function seated(speaker: Speaker) {
   actor.y = emil ? 820 : 785
   return actor
 }
-function performer(shot: Shot, speaker: Speaker) {
+function performer(shot: Shot, speaker: Speaker, tableId: string) {
   const base = seated(speaker)
+  base.armsOver = speaker === 'emil' ? { ra: tableId, la: tableId } : { la: tableId }
   const speech = shot.speaker === speaker
   const tracks = shot[speaker]
   const program = compileMotion(speaker, tracks, [], speech)!
@@ -192,7 +198,7 @@ function performer(shot: Shot, speaker: Speaker) {
 }
 
 function buildShot(shot: Shot, set: ReturnType<typeof podcastSet>): Scene {
-  const actors = cast.map((speaker) => performer(shot, speaker))
+  const actors = cast.map((speaker) => performer(shot, speaker, set.tabletop.id))
   const caption = {
     ...layerText(format, 'subtitle'),
     name: 'Субтитры',
@@ -202,17 +208,6 @@ function buildShot(shot: Shot, set: ReturnType<typeof podcastSet>): Scene {
     width: 1730,
     back: '#201928',
   }
-  const shadows = [480, 1440, 810, 1110].map((x, i) => ({
-    ...shape(format, 'oval'),
-    x,
-    y: i < 2 ? 738 : 704,
-    w: i < 2 ? 420 : 289,
-    h: i < 2 ? 36 : 24,
-    color: '#270f20',
-    opacity: 0.24,
-    name: 'Тень на столе',
-    locked: true,
-  }))
   const frames: Frame[] = Array.from({ length: shot.frames }, (_, i) => {
     const zoom = (shot.scale ?? 1) + (shot.reaction && i >= shot.reaction ? 0.22 : 0)
     const x = shot.speaker === 'emil' ? 960 / zoom : 1920 - 960 / zoom
@@ -220,10 +215,8 @@ function buildShot(shot: Shot, set: ReturnType<typeof podcastSet>): Scene {
     const layers: Layer[] = [
       ...set.backs,
       zoom === 1 ? set.sign : set.blurred,
-      set.tabletop,
-      ...shadows,
       ...actors.map((sample) => sample(i)),
-      set.edge,
+      set.tabletop,
       set.left,
       set.right,
     ]
@@ -237,7 +230,10 @@ function buildShot(shot: Shot, set: ReturnType<typeof podcastSet>): Scene {
             scale: l.scale * zoom,
           }))
     const words = shot.lines.find(([from, to]) => i >= from && i < to)
-    if (words) view.push({ ...caption, text: words[2] })
+    if (words) {
+      const clearHand = shot.speaker === 'emil' && zoom > 1 && zoom < 1.7
+      view.push({ ...caption, text: words[2], x: clearHand ? 1590 : caption.x })
+    }
     const bg = { ...makeBackground('show-stage'), zoom, x: shot.speaker === 'emil' ? 0 : 1, y: 0.044 }
     return frame(bg, view)
   })

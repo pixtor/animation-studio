@@ -1,5 +1,7 @@
 import { cycle, neutral, resolve, setFoot } from '../rig'
 import type { CharacterId, RigFoot, RigPose, RigRender } from '../rig'
+import { arms } from './depth'
+import type { Plane } from './depth'
 
 type Body = Pick<RigRender, 'feet' | 'solution'>
 type Gait = NonNullable<RigPose['gait']>
@@ -14,6 +16,38 @@ const references = new Map<string, number>()
 const results = new WeakMap<RigPose, { id: CharacterId; kind?: string; shades: Shade[] }>()
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(v, b))
 const sole = (body: Body) => Math.max(body.feet.rl?.low ?? 0, body.feet.ll?.low ?? 0)
+
+// The elbow stays planted. Project the moving hand back onto the support
+// plane and soften its shadow as the wrist lifts away from the table.
+export function deskShadows(
+  ctx: CanvasRenderingContext2D,
+  art: Pick<RigRender, 'hands' | 'solution'>,
+  plane: Plane,
+) {
+  function shade(x: number, y: number, radius: number, height: number, opacity: number) {
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.scale(radius, height)
+    ctx.globalAlpha *= opacity
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1)
+    g.addColorStop(0, '#381728')
+    g.addColorStop(0.65, '#381728ac')
+    g.addColorStop(1, '#38172800')
+    ctx.fillStyle = g
+    ctx.fillRect(-1, -1, 2, 2)
+    ctx.restore()
+  }
+  for (const k of arms) {
+    if (!plane[k]) continue
+    const { e, w } = art.solution.limbs[k]
+    const lift = clamp((e[1] - w[1]) / 84, 0, 1)
+    const reach = Math.abs(e[0] - w[0])
+    const tip = art.hands[k]?.fingers[1].points.at(-1) ?? w
+    shade(e[0], e[1] + 24, 48, 12, 0.38)
+    shade((w[0] + e[0]) / 2, e[1] + 22, reach * 0.64 + 36, 16, 0.32 - 0.22 * lift)
+    shade((tip[0] + w[0]) / 2, e[1] + 24, 74, 16 + 10 * lift, 0.32 - 0.3 * lift)
+  }
+}
 
 // Flight height is measured against the same shoes and direction. Opposite
 // contacts average out the perspective offset in three-quarter running views.

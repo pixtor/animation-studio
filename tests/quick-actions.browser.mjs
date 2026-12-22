@@ -118,6 +118,18 @@ try {
   await button('Открыть копию').click()
   await button('Меню проекта · Общение на подкасте').waitFor()
   await page.setViewportSize({ width: 1366, height: 800 })
+  const leftArm = page.getByRole('combobox', { name: 'Левая рука поверх предмета' })
+  const rightArm = page.getByRole('combobox', { name: 'Правая рука поверх предмета' })
+  assert.equal(await leftArm.locator('option:checked').innerText(), 'Стол')
+  assert.equal(await rightArm.inputValue(), '')
+  await leftArm.selectOption('')
+  assert.equal(await leftArm.inputValue(), '')
+  await page.keyboard.press('Control+z')
+  assert.equal(await leftArm.locator('option:checked').innerText(), 'Стол')
+  await rightArm.selectOption({ label: 'Стол' })
+  assert.equal(await leftArm.inputValue(), await rightArm.inputValue())
+  await page.keyboard.press('Control+z')
+  assert.equal(await rightArm.inputValue(), '')
   const download = async (kind, save = true) => {
     await button('Экспорт').click()
     const dialog = page.locator('.export-dialog')
@@ -148,6 +160,13 @@ try {
         ['emil', 'ilya'],
       )
       assert.ok(actors.every((a) => a.movement.tracks.length))
+      const desk = frame.layers.find((l) => l.name === 'Стол')
+      assert.ok(desk && !frame.layers.some((l) => l.name === 'Передний край стола'))
+      assert.ok(actors.every((a) => frame.layers.indexOf(a) < frame.layers.indexOf(desk)))
+      assert.deepEqual(actors[0].armsOver, { ra: desk.id, la: desk.id })
+      assert.deepEqual(actors[1].armsOver, { la: desk.id })
+      assert.equal(actors[0].movement.base.u.fingers.ra.v, 8)
+      assert.equal(actors[0].movement.base.u.fingers.la.v, 2)
     }
     const speaker = s.frames[0].layers.find((l) => l.movement?.spoken)
     assert.ok(

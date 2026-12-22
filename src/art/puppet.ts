@@ -5,7 +5,7 @@ import { onMat } from '../core/restRig'
 import { exercise } from '../rig/choreo/exercise'
 import type { CharacterId, RigPath, RigPose, RigRender, RigPoint } from '../rig'
 import { resolve } from '../rig'
-import { paintShadows } from './shadow'
+import { deskShadows, paintShadows } from './shadow'
 import { armPart } from './depth'
 import type { Part, Plane } from './depth'
 
@@ -304,6 +304,7 @@ export function paintPuppet(
   ctx.translate(c.x - pivot[0], c.y - pivot[1])
   ctx.scale(c.scale, c.scale)
   if (body && shadow && !prone) paintShadows(ctx, id, pose, art, gait)
+  if (plane && !body && pose.details?.support === 'desk') deskShadows(ctx, art, plane)
   const index = body && actor?.set === 'rest' ? actor.index : undefined
   if (index !== undefined && index < 5 && !actor?.changes.item?.hidden) floorWeight(ctx, id)
   paint(ctx, art, undefined, actor, plane)
