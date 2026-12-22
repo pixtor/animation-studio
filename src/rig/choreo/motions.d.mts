@@ -3,7 +3,9 @@ import type base from './baseMotions.json'
 import type face from './faceMotions.json'
 import type hand from './handMotions.json'
 import type arm from './armMotions.json'
-export type MotionId=keyof typeof base|keyof typeof face|keyof typeof hand|keyof typeof arm
+import type leg from './legMotions.json'
+import type torso from './torsoMotions.json'
+export type MotionId=keyof typeof base|keyof typeof face|keyof typeof hand|keyof typeof arm|keyof typeof leg|keyof typeof torso
 export type MotionChannel='legs'|'torso'|'arm'|'hand'|'head'|'eyes'|'brows'|'mouth'
 export type MotionSide='left'|'right'
 export type MotionTrack={motion:MotionId;side?:MotionSide;start?:number;end?:number;repeat?:number;strength?:number;hold?:boolean;muted?:boolean}

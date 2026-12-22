@@ -2,6 +2,8 @@ import base from './baseMotions.json' with {type:'json'}
 import face from './faceMotions.json' with {type:'json'}
 import hand from './handMotions.json' with {type:'json'}
 import arm from './armMotions.json' with {type:'json'}
+import leg from './legMotions.json' with {type:'json'}
+import torso from './torsoMotions.json' with {type:'json'}
 import {z} from 'zod'
 
 // Shared by the editor, the director and the headless renderer. No rig data or
@@ -11,7 +13,7 @@ export const channelNames = {
  eyes:'Глаза', brows:'Брови', mouth:'Рот'
 }
 
-const catalogs=[base,face,hand,arm]
+const catalogs=[base,face,hand,arm,leg,torso]
 export const motions=catalogs.flatMap(source=>Object.entries(source).map(([id,m])=>({
  ...m,id,digits:m.channel==='hand',sided:m.channel==='arm'||m.channel==='hand'||!!m.sided,
  directed:!!m.directed,cyclic:!!m.cyclic,keywords:m.keywords??''

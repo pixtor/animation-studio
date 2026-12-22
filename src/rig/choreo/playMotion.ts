@@ -10,6 +10,8 @@ import {handMotion} from './handMotion'
 import {faceMotion} from './faceMotion'
 import {armMotion} from './armMotion'
 import armMotions from './armMotions.json'
+import {legMotion} from './legMotion'
+import {torsoMotion} from './torsoMotion'
 
 const order:MotionChannel[]=['legs','torso','head','arm','hand','eyes','brows','mouth']
 type Clip={source:MotionTrack;start:number;end:number;group:string;channel:MotionChannel;finish:number}
@@ -70,6 +72,7 @@ function legs(actor:CharacterId,p:RigPose,q:Cue,memo:Memo){
    warn(notes,'Ноги удерживают опору упражнения. Вынесите движение ног в отдельный такт.')
    return p
  }
+ if(id!=='squat'&&id!=='march'&&id!=='jog')return legMotion(actor,p,q,memo)
  if(id==='squat'){
   if(!weight)return p
   let next={...p,u:{...p.u}}
@@ -117,6 +120,7 @@ function torso(p:RigPose,q:Cue){
   warn(q.notes,'Сохраняю опору рук. Сначала освободите руки для движения корпуса.')
   return p
  }
+ if(q.id!=='breathe'&&q.id!=='sway'&&q.id!=='lean')return torsoMotion(p,q)
  const u={...p.u}
  const n=q.direction
  if(q.id==='breathe'){
