@@ -21,18 +21,10 @@ function akCap(s){
   const {i,m}=s,c=akPortrait,back=i>4,side=i===6
   const cap=anLayer('hairCap','Кепка · тулья, козырёк и вышивка')
   const paths=cap.paths
-  const peak=[
-    'M -98 83 C -154 152 -54 101 0 94 C 54 101 154 152 98 83 Q 0 20 -98 83 Z',
-    'M -99 61 C -145 82 -143 111 -87 114 C -58 66 8 74 75 110 Q 19 43 -99 61 Z',
-    'M -78 51 C -154 27 -194 88 -86 104 Q -26 76 41 96 Q -17 42 -78 51 Z',
-    'M -79 49 C -178 5 -218 64 -103 86 L -4 82 Z',
-    'M -84 56 C -192 9 -209 44 -111 75 L -43 80 Z'
-  ]
-  if(!back)paths.push(anFill(peak[i],c.peak,3.2,'Низ козырька'))
   if(side)paths.push(anFill('M -83 68 C -152 52 -189 73 -94 99 L -66 95 Z',c.cap,3.25,'Козырёк на просвет'))
   paths.push(anFill(anOval(2,5,10,5),c.cap,2.7,'Пуговица'))
   const dome=[
-    'M -105 134 C -116 53 -78 5 0 5 C 78 5 116 53 105 134 C 62 110 40 77 0 77 C -40 77 -62 110 -105 134 Z',
+    'M -105 114 C -113 52 -78 5 0 5 C 78 5 113 52 105 114 Q 0 5 -105 114 Z',
     'M -105 112 C -106 40 -68 6 -4 5 C 81 3 120 62 105 146 C 73 107 34 85 -23 76 Q -68 75 -105 112 Z',
     'M -103 73 C -88 19 -47 2 4 5 C 80 7 125 75 98 157 C 38 114 -30 80 -103 73 Z',
     'M -106 67 C -88 10 -53 1 4 5 C 80 8 121 70 95 158 Q -15 90 -106 67 Z',
@@ -60,24 +52,24 @@ function akCap(s){
     return cap
   }
   const brim=[
-    'M -105 134 C -134 117 -104 57 0 57 C 104 57 134 117 105 134 C 80 109 64 76 0 76 C -64 76 -80 109 -105 134 Z',
+    'M -103 119 C -134 100 -85 56 0 56 C 85 56 134 100 103 119 C 82 98 57 76 0 76 C -57 76 -82 98 -103 119 Z',
     'M -86 114 C -150 110 -129 64 -79 56 C -18 44 41 83 74 111 C 16 104 -38 48 -86 114 Z',
     'M -89 102 C -168 96 -177 59 -128 48 C -75 38 -20 65 34 100 Q -57 54 -89 102 Z',
     'M -103 85 C -188 75 -200 22 -125 36 C -84 43 -45 66 -4 88 Q -77 55 -103 85 Z',
-    'M -111 74 C -190 59 -204 13 -132 40 L -41 85 C -81 69 -109 61 -111 74 Z'
+    'M -109 76 C -183 59 -195 18 -133 39 L -49 88 C -91 70 -106 67 -109 76 Z'
   ]
   const band=[
-    'M -105 129 C -120 101 -82 62 0 62 C 82 62 120 101 105 129',
+    'M -105 112 C -123 94 -75 61 0 61 C 75 61 123 94 105 112',
     'M -111 107 C -148 56 -43 35 44 92',
     'M -147 79 C -160 53 -105 36 -42 63',
     'M -165 57 Q -173 21 -62 62',
-    'M -171 48 Q -184 24 -104 56'
+    'M -160 49 Q -173 26 -108 56'
   ]
   // За ободком видна только нижняя плоскость козырька.
   paths.push(anFill(brim[i],c.peak,2.55,'Козырёк'),anLine(band[i],3.7,'Строчка на козырьке',c.cap))
   if(i<4){
-    const x=[0,-27,-64,-85][i],y=[33,34,32,36][i],sx=[1,.94,.71,.37][i],sy=[1,.97,.85,.66][i]
-    const patch=d=>anMapPath(d,(u,v)=>[x+sx*u-.18*i*v,y+sy*v+.035*i*u])
+    const x=[0,-27,-62,-75][i],y=[33,34,32,36][i],sx=[1,.94,.71,.33][i],sy=[1,.97,.85,.63][i]
+    const patch=d=>anMapPath(d,(u,v)=>[x+sx*m*u-.12*i*v,y+sy*v+.035*i*m*u])
     paths.push(
       anFill(patch(anOval(0,0,27,21)),c.thread,1.8,'Круглая нашивка',c.peak),
       anLine(patch(anOval(0,0,23.7,18.3)),1,'Ободок нашивки',c.seam),
@@ -95,20 +87,20 @@ function akLocks(s) {
     const hair='M -94 112 Q -105 153 -99 175 Q -114 212 -123 242 L -116 231 Q -140 296 -109 346 L -111 319 Q -87 388 -58 390 L -63 380 Q -37 414 -14 403 L -6 418 Q 24 397 42 391 L 32 404 Q 71 394 86 354 L 88 364 C 125 327 126 260 107 228 L 122 248 Q 106 209 100 180 L 104 191 Q 91 146 94 109 Q -4 75 -94 112 Z'
     const strands='M -67 145 Q -64 202 -87 246 Q -112 302 -91 347 Q -107 308 -81 249 Q -56 190 -67 145 Z M -32 148 Q -20 205 -44 268 Q -63 327 -31 382 Q -60 333 -39 269 Q -17 194 -32 148 Z M -7 166 Q 14 219 -13 298 Q 11 275 1 373 Q 21 304 -6 293 Q 19 215 -7 166 Z M 35 159 C 44 260 93 284 47 375 C 102 300 48 259 35 159 Z M 71 149 Q 75 213 99 264 Q 80 206 71 149 Z'
     const shine='M -81 166 Q -83 216 -101 243 Q -87 197 -81 166 Z M -22 208 Q -13 251 -37 297 Q -23 255 -22 208 Z M 31 195 Q 41 249 54 273 Q 34 251 31 195 Z M 78 299 Q 83 343 58 364 Q 76 331 78 299 Z'
-    const xf=d=>i===6?anMapPath(d,(x,y)=>[29+.86*x+13*hdStep(y,153,376),y-6*hdStep(y,155,416)]):d
+    const xf=d=>i===6?anMapPath(d,(x,y)=>[27+.80*x+13*hdStep(y,153,376),y-6*hdStep(y,155,416)]):d
     return anLayer('hairBack','Волосы на спине',
       anFill(xf(hair),c.hair,3.8,'Длинные волосы'),anPaint(xf(strands),c.ink,'Рисунок прядей'),anPaint(xf(shine),c.glint,'Блики на прядях'))
   }
   const layers=anLayer('hair','Волосы за ушами')
   if(i<=2) {
-    const far=[-77,-92,-99][i]
-    const lock=d=>anTranslatePath(d,far,0,-[1,.76,.44][i],1)
+    const far=[-77,-86,-86][i]
+    const lock=d=>anTranslatePath(d,far,0,-[.85,.70,.66][i],1)
     layers.paths.push(anFill(lock('M 9 86 Q 20 119 11 175 C 23 213 25 245 48 290 L 33 279 Q 53 302 57 339 Q 41 309 30 302 L 32 326 Q 12 312 4 293 C 19 348 -9 359 -10 391 C -36 356 -34 293 -24 266 L -23 283 Q -36 213 -17 146 Z'),c.hair,3.1,'Дальние пряди'),
       anPaint(lock('M 2 219 Q 2 266 28 285 Q 12 263 2 219 Z M -13 278 Q 1 323 -17 360 Q -6 306 -13 278 Z'),c.ink,'Дальние кончики'))
   }
-  const root=[76,64,43,21,-4][i],width=[1,1.15,1.37,1.54,1.6][i]
-  const lock=(d)=>anMapPath(d,(x,y)=>[root+x*width+(i*7)*hdStep(y,121,334),y+(i*6)*hdStep(y,109,365)])
-  layers.paths.push(anFill(lock('M -23 86 C 2 49 32 99 28 173 C 34 208 38 242 56 280 L 43 266 Q 65 298 60 333 L 53 316 Q 62 350 41 386 L 42 362 Q 37 379 26 392 C 24 369 12 339 10 324 L 6 342 Q -2 322 -4 306 C 1 351 -10 357 -14 382 C -33 353 -36 323 -24 281 L -29 287 Q -33 238 -19 200 Z'),c.hair,3.6,'Пряди за ухом'),
+  const root=[78,73,55,26,1][i],width=[.78,.90,1.02,1.29,1.45][i]
+  const lock=(d)=>anMapPath(d,(x,y)=>[root+x*width+(i*7)*hdStep(y,121,334),y-6*hdStep(y,109,365)])
+  layers.paths.push(anFill(lock('M -23 86 C 2 49 32 99 28 173 C 34 208 38 242 56 280 L 43 266 Q 65 298 60 333 L 53 316 Q 54 343 33 373 L 32 356 Q 29 374 9 387 C 15 372 8 346 6 338 C -1 360 -11 365 -14 382 C -33 353 -36 323 -24 281 L -29 287 Q -33 238 -19 200 Z'),c.hair,3.6,'Пряди за ухом'),
     anPaint(lock('M 12 164 Q 12 256 34 281 Q 18 250 12 164 Z M 33 248 Q 37 285 50 300 Q 43 282 33 248 Z M 18 241 C 11 298 44 322 34 362 C 50 314 18 292 18 241 Z M -13 266 Q -21 291 -18 352 Q -14 284 -13 266 Z'),c.ink,'Тени между прядями'),
     anPaint(lock('M 24 188 Q 26 229 31 242 Q 21 230 24 188 Z M 22 329 Q 29 346 28 361 Q 26 346 22 329 Z'),c.glint,'Блик'))
   return layers
@@ -147,24 +139,23 @@ function akSkull(s){
   const far=i===4?
     ' C '+[-110,low-17,-106,low-27,-104,low-37].join(' ')+' C '+[-110,248+jaw*9,-110,236,-105,230].join(' ')+' Q -109 205 -102 184 Z':
     ' C '+[l-2-cheek,246+4*jaw,l-cheek,225,l,184].join(' ')+' Z'
-  const shade='M '+(chin+right-16)+' '+(low-15)+' Q '+[chin+19,low-9,chin-left*.75,low-16].join(' ')+' Q '+[chin,low+12,chin+right-16,low-15].join(' ')+' Z'
   pin.hinge=pos(r-2,223)
   pin.jaw=pos(chin,low+5)
-  return anLayer('jaw','Лицо и подбородок',anFill(outline+far,c.skin,3.25,'Скулы и челюсть'),anPaint(shade,c.soft,'Тень на подбородке'))
+  return anLayer('jaw','Лицо и подбородок',anFill(outline+far,c.skin,3.25,'Скулы и челюсть'))
 }
 function akNose(s){
   const {i,pin,pos}=s,c=akPortrait
   const d=[
     'M -10 176 C -10 196 -24 202 -14 210 Q -6 218 11 211',
     'M -35 173 C -38 193 -56 202 -46 210 Q -39 217 -20 211',
-    'M -68 170 C -70 192 -94 198 -85 209 Q -79 218 -55 210',
-    'M -94 171 C -97 191 -120 201 -111 211 Q -104 218 -82 209',
+    'M -66 192 C -71 198 -90 202 -84 210 Q -79 218 -55 210',
+    'M -95 186 C -100 195 -120 201 -111 211 Q -104 218 -82 209',
     'M -104 166 C -108 184 -130 200 -121 209 Q -116 215 -99 211'
   ][i]
   const x=[-7,-39,-79,-102,-117][i]
   pin.nose=pos(x,212)
   return anLayer('nose','Нос',
-    i>1&&anPaint(d+' L '+(x+26)+' 202 L '+(x+16)+' 168 Z',c.skin,'Переход к щеке'),
+    i>2&&anPaint(d+' L '+(x+26)+' 202 L '+(x+16)+' 182 Z',c.skin,'Переход к щеке'),
     anPaint(anTranslatePath('M -7 1 Q 2 9 19 -3 Q 2 3 -7 1 Z',x,211),c.soft,'Полутень'),
     anFill(d,c.skin,i>2?2.85:2.1,'Кончик носа'),
     i>1&&anPaint(anTranslatePath('M -5 0 Q 1 -4 6 1 Q 1 -1 -5 0 Z',x+16,209),c.ink,'Ноздря'))
@@ -269,7 +260,7 @@ function akMouth(s){
   const x=profile?-105+w:i===3?Math.max(-102+w,mx):mx
   const smile=anPercent(q,'smile')*10+([10,11,14,16].includes(id)?6:id===12?-8:id===0?2.8:0)
   const smirk=anPercent(q,'smirk')*m*10+(id===14?6:0)
-  const top=238-2*j,height=36*j+Math.min(1,j/.12)*(1-j)*4
+  const top=238-2*j,height=36*j+Math.min(1,j/.12)*(1-j)*5
   const lip=(u,v)=>{
     const amount=(u/32)**2,asym=u>0?-smirk:smirk
     const corner=anLimit(asym-smile,-9,10)*(profile&&u<0?.12:1)
@@ -288,12 +279,12 @@ function akMouth(s){
   }else{
     const laughing=id===11
     const upper=laughing?'M -32 0 Q 0 6 32 0':id===6?'M -32 16 Q 0 -13 32 16':'M -32 5 C -30 -1 30 -1 32 5'
-    const lower=laughing?' C 26 42 -26 42 -32 0 Z':id===6?' Q 0 43 -32 16 Z':' C 41 41 -41 41 -32 5 Z'
+    const lower=laughing?' C 32 45 -32 45 -32 0 Z':id===6?' Q 0 43 -32 16 Z':' C 41 41 -41 41 -32 5 Z'
     const outline=map(upper+lower)
-    const teeth=[3,6,8,9,13,16].includes(id)&&q.teeth!==false
+    const teeth=[3,6,8,9,10,13,16].includes(id)&&q.teeth!==false
     if(teeth&&j<.34){
       paths.push(anPaint(outline,c.white,'Зубы'))
-      if(id!==6)paths.push(anLine(map(id===3?'M -31 14 L -13 17 M 13 17 L 31 14':'M -31 16 Q 0 18 31 16'),1.4,'Просвет между зубами'))
+      if(id!==6&&id!==10)paths.push(anLine(map(id===3?'M -31 14 L -13 17 M 13 17 L 31 14':'M -31 16 Q 0 18 31 16'),1.4,'Просвет между зубами'))
     }else{
       paths.push(anPaint(outline,c.mouth,'Ротовая полость'))
       if(q.teeth!==false){
@@ -321,18 +312,19 @@ function akBuildHead(view=0,q={}){
   if(i>=6){
     if(i===6){
       layers.push(anLayer('jaw','Дальняя щека',
-        anFill('M -89 130 C -110 173 -111 249 -67 275 L -21 208 L -23 141 Z',c.skin,2.9,'Щека')),
+        anFill('M -83 88 C -110 151 -111 249 -67 275 L -21 208 L -23 102 Z',c.skin,2.9,'Щека')),
         anLayer('glasses','Дужка очков',anLine('M -114 159 L -111 192 M -112 167 Q -99 159 -75 175',7.4,'Оправа',c.outer)),
         akEar(-71,184,-1,.89,'Ухо','ear'))
     }
     layers.push(akLocks(s),akCap(s))
   }else{
     layers.push(akLocks(s))
-    if(i<2)layers.push(akEar(i===0?-76:-90,190,-1,i===0?1:.76,'Дальнее ухо','earFar'))
     layers.push(akSkull(s))
-    layers.push(akEar([76,70,53,24,-3][i],190,1,1,'Ближнее ухо','ear'))
+    if(i>=2)layers.push(anLayer('temples','Виски за дужкой очков',anFill(['M 39 82 Q 66 86 83 145 L 69 227 L 48 216 Z','M 13 61 Q 80 79 87 134 L 58 234 L 18 204 Z','M -8 75 Q 66 87 91 143 L 50 226 L 6 218 Z'][i-2],c.hair,2.1,'Висок')))
     if(i<4)layers.push(...akEye(s,false))
-    layers.push(...akEye(s,true),akNose(s),akMouth(s),akWhiskers(s),akGlasses(s),...akSideLocks(s),akCap(s))
+    layers.push(...akEye(s,true),akNose(s),akMouth(s),akWhiskers(s),akGlasses(s),...akSideLocks(s))
+    if(i<2)layers.push(akEar(i===0?-76:-91,189,-1,i===0?.85:.58,'Дальнее ухо','earFar'))
+    layers.push(akEar([76,72,55,26,3][i],189,1,i<2?.92:.72,'Ближнее ухо','ear'),akCap(s))
   }
   return {layers:anMapLayers(layers,pos,akPortraitScale),pins:pin}
 }
