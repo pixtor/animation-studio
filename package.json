@@ -21,7 +21,7 @@
     "check:deepseek": "node server/check-provider.mjs",
     "figma:plugin": "node figma/plugin/build.cjs",
     "figma:release": "npm run figma:plugin && node --import tsx tools/rig/package.ts",
-    "test:plugin": "node figma/plugin/test.cjs",
+    "test:plugin": "node figma/plugin/test.cjs && node figma/plugin/test-sheet.cjs",
     "test:flow": "node tests/studio-flow.mjs",
     "test:docker": "node tests/docker-flow.mjs"
   },

@@ -1,6 +1,5 @@
 const skPixels=()=>({w:Math.round(figma.viewport.bounds.width*figma.viewport.zoom),h:Math.round(figma.viewport.bounds.height*figma.viewport.zoom)});
 const skDevice=skPixels(),skHPanel=Math.max(450,Math.min(789,skDevice.h-122));
-figma.showUI(__html__,{width:428,height:skHPanel,title:'Эмиль · Сборка костюма',themeColors:true});
 function skRetarget(){
  const view=skPixels();let x=view.w-446,y=Math.max(24,Math.round((view.h-skHPanel-50)/2));
  if(typeof figma.ui.reposition==='function')try{figma.ui.reposition(figma.viewport.bounds.x+Math.max(8,x)/figma.viewport.zoom,figma.viewport.bounds.y+y/figma.viewport.zoom)}catch(e){}
@@ -21,7 +20,6 @@ function skFramePlayer(t,extra=true){
  const top=span?Math.max(56,Math.min(view.h*.19,(view.h-span*z)*.5)):Math.max(54,Math.min(view.h*.095,112));
  figma.viewport.center={x:size.x+size.width*.5+side*.5/z,y:castIndex?size.y+(view.h*.5-top)/z:size.y+size.height*.5+15/z}
 }
-skRetarget();
 let skApp,skBusy=false,skShifted=false,skLastId='',skOpened=false;
 const skQueue=[];
 function skHere(){
@@ -83,6 +81,10 @@ async function skTaskLoop(){
  }catch(err){skQueue.length=0;skPanelWarning(err,-1)}
  finally{skBusy=false;if(skShifted){skShifted=false;const f=skHere();if((f?f.node.id:'')!==skLastId)skInspectSelection()}}
 }
+if(figma.command==='askar-sheet')akBoardCommand();
+else{
+figma.showUI(__html__,{width:428,height:skHPanel,title:'Эмиль · Сборка костюма',themeColors:true});
+skRetarget();
 figma.on('selectionchange',skInspectSelection);
 figma.on('currentpagechange',skInspectSelection);
 figma.ui.onmessage=e=>{
@@ -93,3 +95,4 @@ figma.ui.onmessage=e=>{
  if(a&&(e.type==='caBody'||e.type==='hdEdit'||e.type==='hdAll'||e.type==='point'||e.type==='axis'||e.type==='foChange'||e.type==='foot'||e.type==='fingers'||e.type==='pair')&&a.type===e.type&&a.id===e.id&&a.key===e.key&&a.k===e.k)skQueue.pop();
  skQueue.push(e);skTaskLoop()
 };
+}

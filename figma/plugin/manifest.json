@@ -4,6 +4,10 @@
   "api": "1.0.0",
   "main": "code.js",
   "ui": "ui.html",
+  "menu": [
+    { "name": "Редактор персонажей", "command": "studio" },
+    { "name": "Аскар · Добавить или открыть лист", "command": "askar-sheet" }
+  ],
   "editorType": [
     "figma"
   ],
