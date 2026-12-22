@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createCanvas, Path2D } from '@napi-rs/canvas'
+import { atTheDoor } from '../src/core/examples/atTheDoor'
 import { oneTouch } from '../src/core/examples/oneTouch'
 import { express } from '../src/core/examples/express'
 import { totalTicks, type Actor, type Frame, type Picture, type Project } from '../src/core/model'
@@ -140,4 +141,49 @@ test('The beach ball travels from hand to toe to the lens, with no reset of the 
   assert.ok(radius(hit) > Math.hypot(960, 540))
   assert.ok(Math.abs(radius(hit) - radius(ball(bounce[0]))) < 0.01)
   assert.ok(!ball(last[0]))
+})
+
+test('The call keeps both phones in hand and the waving fingers inside their own half', () => {
+  const [call, question, turn, answer] = silent(atTheDoor(), 12, [
+    'Андрей, ты где?',
+    'У входа. А ты?',
+    'Я тоже. Махни рукой!',
+    'А так меня слышно?',
+    'Ага. В стерео.',
+  ])
+  const line = (f: Frame) => f.layers.find((l) => l.name === 'Разделитель')
+  const middle = line(call[0])!.x
+  assert.ok([...call, ...question].every((f) => line(f)?.x === middle))
+  assert.ok(!line(turn.at(-1)!) && !answer.some(line))
+  for (const [id, phone, free, sign, facing] of [
+    ['andrey', 'ra', 'la', -1, 7],
+    ['alpha-andrey', 'la', 'ra', 1, 1],
+  ] as const) {
+    for (const f of [...call, ...question, ...turn, ...answer]) {
+      const a = actor(f, id)
+      assert.equal(hand(id, a.rig!, phone).prop, 10)
+    }
+    const wrists = answer.map((f) => resolve(id, actor(f, id).rig!).hands[phone]!.wrist)
+    assert.ok(wrists.at(-1)![1] - wrists[0][1] > 70)
+    for (let i = 1; i < wrists.length; i++) {
+      const [x, y] = wrists[i - 1]
+      assert.ok(Math.hypot(wrists[i][0] - x, wrists[i][1] - y) < 35)
+    }
+    const before = actor(call[0], id),
+      after = actor(answer[0], id)
+    assert.equal(before.rig!.view, 0)
+    assert.equal(after.rig!.view, facing)
+    assert.ok(before.rig!.q.gazeX * sign > 0 && after.rig!.q.gazeX * sign < 0)
+    const heights = turn.map((f) => {
+      const a = actor(f, id)
+      const palm = resolve(id, a.rig!).hands[free]!
+      for (const finger of palm.fingers)
+        for (const [x] of finger.points) {
+          const screenX = a.x + (x - pivot[0]) * a.scale
+          assert.ok((screenX - middle) * sign > 10)
+        }
+      return palm.wrist[1]
+    })
+    assert.ok(heights[0] - Math.min(...heights) > 200)
+  }
 })
