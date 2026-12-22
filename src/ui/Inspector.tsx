@@ -10,6 +10,7 @@ import {lookup,mirrorActor,setPart,stepIndex,transformBody} from '../core/animat
 import {propName} from '../core/restDay'
 import {Anchors} from '../rig/Anchors'
 import {PuppetInspector} from './PuppetInspector'
+import {ReplaceCast} from './Cast'
 import {enableJoints} from '../core/puppets'
 import {Art,Color,Icon,NumberField,Pop,Range,Row,Section,Segment,Select,Toggle} from './Atoms'
 
@@ -307,6 +308,7 @@ export function Inspector({mobile=false}:{mobile?:boolean}){
   <div className="scroll-content" key={key}>
    {l?<fieldset disabled={l.locked}>
    {l.locked&&<p className="hint locked">Слой защищён от изменений</p>}
+   {l.kind==='actor'&&<ReplaceCast actor={l}/>}
    {l.kind==='text'&&<TextInspector l={l}/>}
    <Position key={l.kind==='actor'&&l.dock?'attached':'free'} l={l}/>
    {l.kind!=='text'&&<Details l={l}/>}

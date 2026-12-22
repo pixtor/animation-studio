@@ -13,7 +13,7 @@ import {imageUrl,loadImage,readURL} from '../art/resources'
 import {Art,Color,Icon,NumberField,Range,Row,Search as Query,Segment,Select,smallScreen,useMedia} from './Atoms'
 import {Inspector} from './Inspector'
 import {ActorArt} from './PuppetArt'
-import {CastLibrary, QuickCast} from './Cast'
+import {CastLibrary, QuickCast, ReplaceCast} from './Cast'
 import {AudioPanel} from './Sound'
 
 const tools:[Pane,string,LucideIcon][]=[
@@ -135,6 +135,7 @@ export function QuickPoses(){
  if(tool==='pen')return <QuickBrush/>
  if(layer?.rig||!layer)return <QuickCast actor={layer}/>
  return <div className="mobile-poses">
+  <ReplaceCast actor={layer} quick/>
   {mainPoses().slice(0,12).map(p=><Tile key={p.title} {...p} on={poseActive(p,layer)}/>)}
   <button className="more-poses" onClick={()=>openPane('actor')}><Plus size={21}/><span>Все позы</span></button>
  </div>

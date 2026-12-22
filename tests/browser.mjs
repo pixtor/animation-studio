@@ -853,7 +853,7 @@ async function restFilm(browser, url) {
   await button(page, 'Кадр 14').click()
   await button(page, 'Заменить персонажа').click()
   await snapshot(page, 'day-role-menu')
-  const whole = button(page, 'Весь мультфильм')
+  const whole = button(page, 'Все сцены')
   assert.equal(await whole.getAttribute('aria-pressed'), 'true')
   await button(page, 'Выделение').click()
   await button(picker, 'Влад').click()

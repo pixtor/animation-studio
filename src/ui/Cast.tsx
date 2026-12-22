@@ -1,10 +1,11 @@
 import { memo, useMemo, useState } from 'react'
-import { Check, ChevronDown, ChevronRight, Layers3, MessageCircleMore, Plus, Search, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, Layers3, MessageCircleMore, Plus, Search, UserRoundCog, X } from 'lucide-react'
 import { motions } from '../rig/choreo/motions.mjs'
 import { characters, directions, neutral, setFace } from '../rig'
 import type { CharacterId } from '../rig'
 import {
   actorName,
+  castReport,
   carryWardrobe,
   enableJoints,
   replaceActor,
@@ -34,6 +35,7 @@ import type { Motion } from '../core/animation'
 import { Icon, Pop, Search as Query, Segment } from './Atoms'
 import { MotionImport } from './MotionImport'
 import { PuppetArt } from './PuppetArt'
+import './Cast.css'
 
 function normalized(s: string) {
   return s.trim().toLowerCase().replaceAll('ё', 'е')
@@ -85,28 +87,32 @@ const CastPicker = memo(function CastPicker({
   hasActor,
   fallback,
   locked,
+  shortcut,
 }: {
   id: CharacterId
   hasActor: boolean
   fallback?: Actor
   locked: boolean
+  shortcut?: 'properties' | 'quick'
 }) {
   // A cutaway (including the first watch shot) has no selectable actor.
   const [whole, setWhole] = useState(false)
   const movie = !!fallback || whole
   const replacing = hasActor || !!fallback
+  const scene = useEditor(s => s.scope === 'scene')
   const shown = id
   const menu = (add: boolean, close: () => void) => (
     <>
-      <h4>{add ? 'Добавить персонажа' : 'Заменить персонажа'}</h4>
+      <h4>{add ? 'Добавить персонажа' : 'Замена · ' + actorName(shown)}</h4>
+      {!add && fallback && <div className="menu-note">Все сцены</div>}
       {!add && hasActor && (
         <Segment
           small
           label="Где заменить персонажа"
           value={movie ? 'movie' : 'selection'}
           options={[
-            ['selection', 'Выделение'],
-            ['movie', 'Весь мультфильм'],
+            ['selection', scene ? 'Вся сцена' : 'Выделение'],
+            ['movie', 'Все сцены'],
           ]}
           onChange={(mode) => setWhole(mode === 'movie')}
         />
@@ -121,13 +127,24 @@ const CastPicker = memo(function CastPicker({
               try {
                 if (add) addActor(person.id)
                 else if (movie) {
-                  const role = selectedActor(read()) ?? fallback
-                  if (!role) return
-                  let frames = 0
-                  change((d) => {
-                    frames = replaceRole(d, role, person.id)
-                  })
-                  toast(person.name + ' · изменено кадров ' + frames)
+                  const role = fallback ?? selectedActor(read())
+                  if (!role || role.character !== shown) return close()
+                  if (role.character !== person.id) {
+                    const report = castReport()
+                    let frames = 0
+                    change((d) => {
+                      frames = replaceRole(d, role, person.id, report)
+                    })
+                    const result = frames
+                      ? person.name + ' · сцен ' + report.scenes + ', кадров ' + frames
+                      : 'Нет замен'
+                    toast([
+                      result,
+                      report.locked && 'Заблокировано кадров ' + report.locked,
+                      report.ambiguous && 'Сцен с дублями пропущено ' + report.ambiguous,
+                      report.occupied && 'Сцен с занятой ролью пропущено ' + report.occupied,
+                    ].filter(Boolean).join(' · '))
+                  }
                 } else editActor((a) => replaceActor(a, person.id))
                 close()
               } catch (error) {
@@ -143,12 +160,40 @@ const CastPicker = memo(function CastPicker({
       {!add && (
         <p className="hint muted">
           {movie
-            ? 'Замена во всём мультфильме. Другие персонажи и заблокированные слои сохранятся.'
-            : 'Поза и положение сохранятся во всех выбранных кадрах.'}
+            ? 'Во всех сценах сохранятся движения и звук. Заблокированные слои останутся без изменений.'
+            : scene ? 'Заменить слой во всех кадрах текущей сцены.' : 'Поза и положение сохранятся во всех выбранных кадрах.'}
         </p>
       )}
     </>
   )
+  if (shortcut) {
+    const quick = shortcut === 'quick'
+    return (
+      <Pop
+        width={288}
+        align={quick ? 'left' : 'right'}
+        className={'cast-shortcut ' + shortcut}
+        button={(toggle, open) => (
+          <button
+            type="button"
+            className={quick ? 'more-poses' : 'wide-btn'}
+            aria-label={quick ? 'Выбрать замену во всех сценах' : 'Заменить во всех сценах'}
+            aria-expanded={open}
+            disabled={locked}
+            onClick={() => {
+              if (!open) setWhole(true)
+              toggle()
+            }}
+          >
+            <UserRoundCog size={quick ? 22 : 16} />
+            <span>{quick ? 'Заменить' : 'Заменить во всех сценах'}</span>
+          </button>
+        )}
+      >
+        {(close) => menu(false, close)}
+      </Pop>
+    )
+  }
   const current = (
     <>
       <Portrait id={shown} />
@@ -158,7 +203,7 @@ const CastPicker = memo(function CastPicker({
           {characters.length === 1
             ? 'Персонаж'
             : fallback
-              ? 'Весь мультфильм'
+              ? 'Все сцены'
               : hasActor
                 ? 'Заменить'
                 : 'Выбрать'}
@@ -220,6 +265,10 @@ const CastPicker = memo(function CastPicker({
   )
 })
 
+export function ReplaceCast({ actor, quick = false }: { actor: Actor; quick?: boolean }) {
+  return <CastPicker id={actor.character} hasActor locked={actor.locked} shortcut={quick ? 'quick' : 'properties'} />
+}
+
 // Cache only styling inputs, so moving a joint never rebuilds an entire shelf.
 function useCostume(actor?: Actor) {
   const id = actor?.character ?? 'emil'
@@ -276,6 +325,7 @@ export function QuickCast({ actor }: { actor?: Actor }) {
   const dress = useCostume(actor ?? fallback)
   return (
     <div className="mobile-poses">
+      {actor && <ReplaceCast actor={actor} quick />}
       {shelf(id)
         .filter((item) => item.group === 'pose')
         .slice(0, 12)
