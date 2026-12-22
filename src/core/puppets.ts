@@ -2,6 +2,7 @@ import { current, isDraft } from 'immer'
 import { importPose, transferPose } from './restRig'
 import { positionFrame } from './model'
 import { reprojectMovement } from '../rig/choreo/editMotion'
+import { recastPlan } from '../rig/choreo/client'
 import { action, changeView, characters, cycle, directions, setFoot, turns } from '../rig'
 import type { CharacterId, RigPose } from '../rig'
 import type { Actor, Decor, Project } from './model'
@@ -105,16 +106,57 @@ function cutaway(layer: Decor) {
 }
 const headlineSize = (name: string) => (name.length > 8 ? 101 : name.length > 5 ? 178 : 209)
 
-/** A single undo entry replaces this role, leaving any duplicates or other cast members alone. */
-export function replaceRole(doc: Project, role: Role, target: CharacterId) {
+export type CastReport = { scenes: number; locked: number; ambiguous: number; occupied: number }
+export function castReport(): CastReport {
+  return { scenes: 0, locked: 0, ambiguous: 0, occupied: 0 }
+}
+
+/** Match the selected layer where it survives. Independently staged scenes
+ * allocate fresh layer IDs, so fall back to the character only when unique. */
+export function replaceRole(doc: Project, role: Role, target: CharacterId, report = castReport()) {
   const { id, character } = role
   const from = actorName(character),
     to = actorName(target)
-  const demo = id === 'emil' && restRole(doc)?.character === character
+  const lead = restRole(doc)
+  // An extra placed alongside the template's lead is a separate role,
+  // even when both layers use the same character drawing.
+  const extra = lead && id !== lead.id && doc.scenes.some(scene =>
+    scene.frames.some(f => f.layers.some(l => l.id === id) && f.layers.some(l => l.id === lead.id)))
+  const demo = lead?.character === character && !extra
   let count = 0
-  for (const scene of doc.scenes)
+  for (const scene of doc.scenes) {
+    let linked = false, duplicates = false, present = false, template = false
     for (const frame of scene.frames) {
-      const actor = frame.layers.find((l): l is Actor => l.kind === 'actor' && l.id === id)
+      let matches = 0
+      for (const layer of frame.layers) {
+        if (layer.kind !== 'actor') continue
+        if (layer.id === id) linked = true
+        if (layer.id === lead?.id) template = true
+        if (layer.character === character) {
+          present = true
+          if (++matches > 1) duplicates = true
+        }
+      }
+    }
+    if (!present && !demo) continue
+    if (!linked && template && !demo) continue
+    if (!linked && duplicates) {
+      report.ambiguous++
+      continue
+    }
+    const story = scene.story
+    const scripted = character !== target && story?.plan.cast.includes(character) ? story : undefined
+    if (scripted?.plan.cast.includes(target)) {
+      // Recasting swaps the two roles when the target is already on stage.
+      // A project-wide replacement must leave the other performer intact.
+      report.occupied++
+      continue
+    }
+    const before = count
+    for (const frame of scene.frames) {
+      const actor = frame.layers.find((l): l is Actor => l.kind === 'actor' &&
+        (linked ? l.id === id : template ? l.id === lead?.id : l.character === character))
+      if (actor?.character === character && actor.locked) report.locked++
       const replace = actor && actor.character === character && !actor.locked
       if (replace) {
         if (demo && !actor.rig && actor.set === 'rest' && actor.index >= 20 && actor.index <= 24) {
@@ -159,9 +201,21 @@ export function replaceRole(doc: Project, role: Role, target: CharacterId) {
         }
       if (replace && actor.dock) {
         const placed = positionFrame(frame, doc.format)
-        if (placed !== frame) frame.layers = placed.layers
+        if (placed !== frame) {
+          const index = frame.layers.indexOf(actor)
+          frame.layers[index] = placed.layers[index]
+        }
       }
     }
+    if (count === before) continue
+    report.scenes++
+    if (scripted) {
+      const { plan, summer } = scripted
+      scripted.plan = recastPlan(isDraft(plan) ? current(plan) : plan, character, target)
+      scripted.summer = summer.map(id => id === character ? target : id)
+        .filter((id): id is 'emil' | 'timur' => id === 'emil' || id === 'timur')
+    }
+  }
   return count
 }
 
