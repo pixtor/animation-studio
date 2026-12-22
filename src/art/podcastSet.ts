@@ -161,8 +161,8 @@ export function podcastSet(doc: Project) {
     c.filter = 'blur(8px) brightness(68%)'
     plaque(c)
   })
-  const left = image('Микрофон Эмиля', 878, 624, 360, 440, microphone)
-  const right = { ...left, id: uid(), name: 'Микрофон Ильи', x: 1177, flip: true }
+  const left = image('Микрофон Тимура', 878, 624, 360, 440, microphone)
+  const right = { ...left, id: uid(), name: 'Микрофон Аскара', x: 1177, flip: true }
   const tabletop = image('Стол', 960, 860, 1920, 440, desk)
   const chair = image('Спинка кресла', 427, 528, 580, 604, (c) => {
     box(c, 8, 7, 564, 586, 90, '#1c1c2a', 7)

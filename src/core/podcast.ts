@@ -9,7 +9,7 @@ import { visemes } from './speech'
 
 const format = '16:9'
 const fps = 12
-const cast = ['emil', 'ilya'] as const
+const cast = ['timur', 'askar'] as const
 type Speaker = (typeof cast)[number]
 type Word = [start: number, end: number, text: string]
 type Shot = {
@@ -21,9 +21,7 @@ type Shot = {
   lines: Word[]
   scale?: number
   reaction?: number
-  emil: MotionTrack[]
-  ilya: MotionTrack[]
-}
+} & Record<Speaker, MotionTrack[]>
 const move = (motion: MotionId, start = 0, end = 1, side?: MotionSide, strength = 1): MotionTrack => ({
   motion,
   start,
@@ -37,22 +35,22 @@ const move = (motion: MotionId, start = 0, end = 1, side?: MotionSide, strength 
 const script: Shot[] = [
   {
     name: 'День отдыха',
-    speaker: 'ilya',
+    speaker: 'askar',
     frames: 43,
     start: 3,
-    duration: 2.958,
+    duration: 3.116125,
     lines: [
-      [3, 18, 'Эмиль, а сколько подходов'],
-      [18, 38, 'ты делаешь в день отдыха?'],
+      [3, 21, 'Тимер, а сколько подходов'],
+      [21, 40, 'ты делаешь в день отдыха?'],
     ],
-    ilya: [
+    askar: [
       move('micLean', 0.07, 0.59, 'left', 0.67),
       move('oneBrow', 0.09, 0.86, 'left'),
       move('tableBeat', 0.18, 0.92, 'left'),
       move('point', 0.29, 0.68, 'left'),
       move('blink', 0.78, 0.9),
     ],
-    emil: [
+    timur: [
       move('blink', 0.25, 0.36),
       move('listenTilt', 0.34, 0.99, 'right', 0.62),
       move('browFlash', 0.63, 0.88),
@@ -61,7 +59,7 @@ const script: Shot[] = [
   },
   {
     name: 'Восемь. Иногда десять',
-    speaker: 'emil',
+    speaker: 'timur',
     frames: 32,
     start: 3,
     duration: 1.876,
@@ -70,7 +68,7 @@ const script: Shot[] = [
       [3, 11, 'Ну, восемь.'],
       [15, 25, 'Иногда десять.'],
     ],
-    emil: [
+    timur: [
       move('lookUp', 0.01, 0.44, undefined, 0.62),
       move('ponderNod', 0.21, 0.97, 'right', 0.63),
       move('tableBeat', 0.35, 0.96, 'right', 0.86),
@@ -78,26 +76,26 @@ const script: Shot[] = [
       move('oneBrow', 0.38, 0.93, 'right'),
       move('blink', 0.31, 0.45),
     ],
-    ilya: [move('nod', 0.18, 0.8)],
+    askar: [move('nod', 0.18, 0.8)],
   },
   {
     name: 'К штанге?',
-    speaker: 'ilya',
+    speaker: 'askar',
     frames: 18,
     start: 2,
     duration: 0.83,
     scale: 1.82,
     lines: [[2, 12, 'К штанге?']],
-    ilya: [
+    askar: [
       move('chinUp', 0.02, 0.92, undefined, 0.55),
       move('eyesWide', 0, 0.82),
       move('confusedBrows', 0.04, 0.98, 'left'),
     ],
-    emil: [move('blink', 0.2, 0.48)],
+    timur: [move('blink', 0.2, 0.48)],
   },
   {
-    name: 'Секрет Эмиля',
-    speaker: 'emil',
+    name: 'Секрет Тимура',
+    speaker: 'timur',
     frames: 38,
     start: 3,
     duration: 2.41,
@@ -107,23 +105,23 @@ const script: Shot[] = [
       [3, 9, 'Нет.'],
       [21, 32, 'К холодильнику.'],
     ],
-    emil: [
+    timur: [
       move('shake', 0.02, 0.34, 'right', 0.42),
       move('heavyLids', 0.18, 0.53),
       move('micLean', 0.43, 0.95, 'right', 0.68),
       move('oneBrow', 0.41, 0.94, 'right'),
       move('tableTap', 0.23, 0.57, 'right'),
     ],
-    ilya: [move('lostGaze', 0.12, 0.8, undefined, 0.45), move('browLift', 0.52, 1)],
+    askar: [move('lostGaze', 0.12, 0.8, undefined, 0.45), move('browLift', 0.52, 1)],
   },
   {
     name: 'В сборной',
-    speaker: 'ilya',
+    speaker: 'askar',
     frames: 37,
     start: 4,
     duration: 1.377,
     lines: [[4, 21, 'Так я тогда в сборной!']],
-    ilya: [
+    askar: [
       move('recoilHead', 0, 0.44, undefined, 0.62),
       move('browLift', 0.05, 0.52),
       move('tableBeat', 0.08, 0.86, 'left'),
@@ -131,7 +129,7 @@ const script: Shot[] = [
       move('laughToss', 0.55, 1, undefined, 0.58),
       move('squeezeEyes', 0.62, 0.92),
     ],
-    emil: [
+    timur: [
       move('suppressLaugh', 0, 0.42),
       move('chuckle', 0.42, 0.97),
       move('laughEyes', 0.46, 0.94),
@@ -140,35 +138,28 @@ const script: Shot[] = [
   },
 ]
 
-function seated(speaker: Speaker) {
-  const emil = speaker === 'emil'
-  const view = emil ? 7 : 1
-  const p = rig.action(speaker, rig.neutral(speaker, view), 'sit', 1)
-  // Emil rests both forearms with the far one angled into the depth of the
-  // shot. Ilya keeps his right hand on his knee, behind the desktop.
-  const sides: MotionSide[] = emil ? ['right', 'left'] : ['left']
-  const rest = compileMotion(
-    speaker,
-    sides.flatMap((side) => [move('deskRest', 0, 1, side), move('tableRest', 0, 1, side)]),
-  )!.sample(p, 0.5)
-  if (emil) {
-    const far = rig.projectBone(speaker, rest, 'la', 80, 1, -92, 1, 0.6)
-    rest.u.la = { ...far.u.la, layer: 'far' }
-    rest.details = { ...rest.details, watch: 'Обратные ¾' }
-  }
-  rest.q.gazeX = emil ? 49 : -49
+function seated(speaker: Speaker, tableId: string) {
+  const leftSeat = speaker === cast[0]
+  const side = leftSeat ? 'right' : 'left'
+  const p = rig.action(speaker, rig.neutral(speaker, leftSeat ? 7 : 1), 'sit', 1)
+  // Only the near arm rests on the desk. The far hand stays on the knee.
+  const rest = compileMotion(speaker, [
+    move('deskRest', 0, 1, side),
+    move('tableRest', 0, 1, side),
+  ])!.sample(p, 0.5)
+  rest.q.gazeX = leftSeat ? 49 : -49
   rest.details = { ...rest.details, support: 'desk' }
   const actor = castActor(format, speaker, rest)
   actor.id = speaker
   actor.shadow = false
-  actor.scale = emil ? 1.57 : 1.5
-  actor.x = emil ? 448 : 1472
-  actor.y = emil ? 820 : 785
+  actor.scale = leftSeat ? 1.365 : 1.51
+  actor.x = leftSeat ? 448 : 1472
+  actor.y = leftSeat ? 745 : 771
+  actor.armsOver = leftSeat ? { ra: tableId } : { la: tableId }
   return actor
 }
 function performer(shot: Shot, speaker: Speaker, tableId: string) {
-  const base = seated(speaker)
-  base.armsOver = speaker === 'emil' ? { ra: tableId, la: tableId } : { la: tableId }
+  const base = seated(speaker, tableId)
   const speech = shot.speaker === speaker
   const tracks = shot[speaker]
   const program = compileMotion(speaker, tracks, [], speech)!
@@ -210,7 +201,7 @@ function buildShot(shot: Shot, set: ReturnType<typeof podcastSet>): Scene {
   }
   const frames: Frame[] = Array.from({ length: shot.frames }, (_, i) => {
     const zoom = (shot.scale ?? 1) + (shot.reaction && i >= shot.reaction ? 0.22 : 0)
-    const x = shot.speaker === 'emil' ? 960 / zoom : 1920 - 960 / zoom
+    const x = shot.speaker === cast[0] ? 960 / zoom : 1920 - 960 / zoom
     const y = 540 / zoom + 10 * (zoom - 1)
     const layers: Layer[] = [
       ...set.backs,
@@ -231,10 +222,10 @@ function buildShot(shot: Shot, set: ReturnType<typeof podcastSet>): Scene {
           }))
     const words = shot.lines.find(([from, to]) => i >= from && i < to)
     if (words) {
-      const clearHand = shot.speaker === 'emil' && zoom > 1 && zoom < 1.7
+      const clearHand = shot.speaker === cast[0] && zoom > 1 && zoom < 1.7
       view.push({ ...caption, text: words[2], x: clearHand ? 1590 : caption.x })
     }
-    const bg = { ...makeBackground('show-stage'), zoom, x: shot.speaker === 'emil' ? 0 : 1, y: 0.044 }
+    const bg = { ...makeBackground('show-stage'), zoom, x: shot.speaker === cast[0] ? 0 : 1, y: 0.044 }
     return frame(bg, view)
   })
   return { name: shot.name, frames, id: uid() }
@@ -247,7 +238,7 @@ export function podcast(voices: string[]): Project {
   doc.scenes = script.map((s, i) => {
     const scene = buildShot(s, set)
     const id = uid()
-    const name = (s.speaker === 'emil' ? 'Эмиль' : 'Илья') + ' · ' + s.lines.map((w) => w[2]).join(' ')
+    const name = (s.speaker === 'timur' ? 'Тимур' : 'Аскар') + ' · ' + s.lines.map((w) => w[2]).join(' ')
     doc.media[id] = { id, name, kind: 'audio', data: voices[i], duration: s.duration }
     doc.sounds.push({
       id: uid(),
