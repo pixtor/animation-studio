@@ -162,7 +162,7 @@ function gait(){
  }
  const classic=out.filter(z=>!z.name.startsWith('emil')),em=out.filter(z=>z.name.startsWith('emil'));
  console.log('motion',JSON.stringify({local:aggregate(out),drift:aggregate(out,'drift'),pinned:aggregate(out.filter(z=>z.pins),'snap')}));
- console.log('6 actors',JSON.stringify(group(classic,'status','delta')));
+ console.log('non-Emil rigs',JSON.stringify(group(classic,'status','delta')));
  console.log('emil',JSON.stringify(group(em,'status','floor')));
  const side=em.filter(z=>z.view===2||z.view===6);
  console.log('emil profile',JSON.stringify(group(side,'status','floor')));

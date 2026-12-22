@@ -64,7 +64,7 @@ test('automatic grips keep drinks and the ball upright, preserve the opposite ha
       }
 })
 
-test('20 distinct prop paths for seven actors, eight body views and both arms keep the opposite grip', () => {
+test('20 distinct prop paths for all actors, eight body views and both arms keep the opposite grip', () => {
   assert.equal(ids.length, 20)
   for (const { id: actor } of rig.characters)
     for (let v = 0; v < 8; v++)

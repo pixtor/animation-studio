@@ -42,7 +42,7 @@ for(let v=0;v<8;v++){
  for(const k of ['sit','wave','like','point','jump']){
   for(const z of k==='sit'?[1]:[.22,.5,.75])checkFrame(select(v,k,z),'poses')
  }
- for(const model of ['run','court','il','iv','an','tm','vl','aa']){
+ for(const {id:model} of UNI_F_STYLES.filter(s=>s.id!=='native'&&uniFAvailable(s))){
   const q=uniFeetChange(select(v),'ll',{model,rock:51,tip:5,flex:7,guide:true});
   checkFrame(q,'swap')
  }

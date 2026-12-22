@@ -26,7 +26,7 @@ const testPlan=(id:CharacterId):StoryPlan=>({
  ]}]
 })
 
-test('the wrist and forearm work together at the ear, temple and shoulder across seven casts',()=>{
+test('the wrist and forearm work together at the ear, temple and shoulder for every actor',()=>{
  for(const {id} of characters)for(const view of [0,1,2,4,6,7])for(const side of ['ra','la'] as const){
   const n=neutral(id,view)
   for(const to of ['ear','temple','shoulder','chest'] as const){

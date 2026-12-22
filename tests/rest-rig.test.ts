@@ -67,7 +67,7 @@ test('Rest Day keeps every cut, duration, background and editable Figma phase', 
   assert.ok(watch?.kind === 'decor' && watch.performer === 'emil')
 })
 
-test('All seven actors can play the whole film and return to the exact original motion', () => {
+test('All actors can play the whole film and return to the exact original motion', () => {
   const doc = restDay(),
     baseline = structuredClone(doc),
     before = cast(baseline)

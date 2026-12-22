@@ -7,7 +7,7 @@ import {characters,neutral,story} from '../src/rig'
 import {makePlan} from '../server/plan.mjs'
 import {localPlan} from '../src/rig/local-plan.mjs'
 
-test('long spoken lines retain their complete text, timing and animated lips with seven actors',async()=>{
+test('long spoken lines retain their complete text, timing and animated lips with the full cast',async()=>{
  const cast=characters.map(c=>c.id)
  const phrase='Я не возьму с собой ничего лишнего. Только два мяча, один кокос, клавиатуру и свою любимую огромную штангу!'
  const paragraph=[phrase,phrase,phrase].join(' ')

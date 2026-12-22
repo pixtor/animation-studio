@@ -1,6 +1,8 @@
 const bank=JSON.parse(read(path.join(root,'..','data','emil.json')));
-Object.assign(ctx,{UNI_EM:bank,UNI_FOOT_SKINS:skin});
-vm.runInContext(read(path.join(root,'..','emil.js')),ctx,{filename:'emil.js'});
+if(!ctx.uniEmLoad){
+ Object.assign(ctx,{UNI_EM:bank,UNI_FOOT_SKINS:skin});
+ vm.runInContext(read(path.join(root,'..','emil.js')),ctx,{filename:'emil.js'});
+}
 ctx.uniEmLoad();ctx.uniFeetLoad(skin);
 ctx.caRole=id=>id==='em'?{id:'em'}:caRole(id);
 ctx.caMeta=(id,view)=>id==='em'?ctx.uniEmMeta(view):caMeta(id,view);
