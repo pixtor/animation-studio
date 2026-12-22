@@ -13,7 +13,7 @@ const id = 'askar'
 const sides = ['ra', 'la'] as const
 const pocket = () => presets(id).find((p) => p.id === 'pockets')!.pose
 
-test('Askar is available in local scripts and an eight-role DeepSeek continuation', () => {
+test('Askar is available in local scripts and a full-cast DeepSeek continuation', () => {
   for (const name of ['Аскар', 'Аскара', 'Аскару', 'Аскаром', 'Аскаре'])
     assert.deepEqual(mentioned(name), [id])
   assert.deepEqual(mentioned('Мадагаскар, маскарад и Тимур'), ['timur'])

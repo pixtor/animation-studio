@@ -655,7 +655,7 @@ export function Details({ actor, onChange, arm, setArm, leg, setLeg }: Props) {
       <Section title="Хват двумя руками" initial={false}>
         <PairPanel {...common} />
       </Section>
-      {(id === 'emil' || id === 'timur') && (
+      {id === 'emil' && (
         <Section title="Образ" initial={false}>
           <Segment
             label="Образ"
@@ -666,7 +666,7 @@ export function Details({ actor, onChange, arm, setArm, leg, setLeg }: Props) {
             ]}
             onChange={(outfit) =>
               onChange(
-                (p, actor) => (actor === 'emil' || actor === 'timur' ? { ...p, outfit } : p),
+                (p, actor) => (actor === 'emil' ? { ...p, outfit } : p),
                 '',
                 true,
               )

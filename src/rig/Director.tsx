@@ -31,7 +31,7 @@ import './choreo/staging.css'
 
 const demos:{name:string;prompt:string;cast:CharacterId[];summer?:CharacterId[]}[]=[
  {name:'После пробежки',cast:['emil'],prompt:'Эмиль бежит по парку, останавливается и машет. «Всё, сегодня отдыхаю!» Затем смеётся.'},
- {name:'У моря',cast:['timur','emil'],summer:['timur','emil'],prompt:'На пляже Тимур держит кокос и говорит «Твой лёд ещё не растаял?» Эмиль показывает стакан и кивает.'},
+ {name:'У моря',cast:['timur','emil'],summer:['emil'],prompt:'На пляже Тимер держит кокос и говорит «Твой лёд ещё не растаял?» Эмиль показывает стакан и кивает.'},
  {name:'На скамейке',cast:['ilya','ivan'],prompt:'Илья садится на скамейку. Иван машет ему. Илья говорит «Присаживайся!» Иван садится и смеётся.'},
  {name:'Репетиция',cast:['andrey','vlad','alpha-andrey'],prompt:'Андрей берёт синтезатор. Влад держит микрофон и говорит «Проверка звука!» Альфа-Андрей показывает лайк.'}
 ]
@@ -157,7 +157,7 @@ export function Director(){
  function recast(from:CharacterId,to:CharacterId){
   if(!plan||from===to||mode!=='scene')return
   const p=recastPlan(plan,from,to)
-  wear(summer.map(id=>id===from?to:id===to?from:id).filter(id=>id==='timur'||id==='emil'))
+  wear(summer.map(id=>id===from?to:id===to?from:id).filter(id=>id==='emil'))
   setCast(p.cast);edit(p)
  }
  function loadPair(example:'signs'|'highFive'){
@@ -323,8 +323,8 @@ export function Director(){
     <div className="story-cast">{characters.map(({id,name})=><button key={id} aria-label={name} title={name} aria-pressed={participants.includes(id)} disabled={mode!=='scene'||!!instructions} onClick={()=>toggle(id)}>
      <span><Portrait id={id} summer={summer.includes(id)}/></span>{name}
     </button>)}</div>
-    {mode==='scene'&&participants.some(id=>id==='emil'||id==='timur')&&<div className="story-options">
-     {participants.map(id=>(id==='emil'||id==='timur')&&<label key={id}><input type="checkbox" checked={summer.includes(id)} onChange={()=>wear(summer.includes(id)?summer.filter(k=>k!==id):[...summer,id])}/>{dict.actors[id]} в летнем образе</label>)}
+    {mode==='scene'&&participants.includes('emil')&&<div className="story-options">
+     {participants.map(id=>id==='emil'&&<label key={id}><input type="checkbox" checked={summer.includes(id)} onChange={()=>wear(summer.includes(id)?summer.filter(k=>k!==id):[...summer,id])}/>{dict.actors[id]} в летнем образе</label>)}
     </div>}
     {mode==='scene'&&<label className="story-loc">Локация<LocationSelect value={location} auto choose={setLocation}/></label>}
     {error&&<div className="story-error" role="alert">{error}</div>}

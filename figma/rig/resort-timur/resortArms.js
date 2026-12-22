@@ -1,9 +1,8 @@
 function tmrDial(rec,b){
- // Здесь нет манжеты. Часы занимают её место в общем порядке хватов,
- // чтобы при двух руках ремешок оставался поверх стыка с кистью.
+ // Отдельный слой часов остаётся поверх стыка кисти и предплечья.
  const t=uniHandPose(rec,'la'),side=[7,8,12,16].includes(t.v)?-1:1
  const face=hfDorsal(t),arc=[2,8,11,12,15,16].includes(t.v)
- const G=ilLayer('laCuff','Часы · левое запястье')
+ const G=ilLayer('laWatch','Часы · левое запястье')
  const ink='#171419',body='#2D272A'
  ilP(G,'Ремешок','M -19 -20 C -10 -18 13 -18 19 -20 L 18 2 C 8 5 -11 4 -18 1 Z',body,ink,1.96)
  if(face){

@@ -65,7 +65,10 @@ export async function readMotionScene(
       throw Error('Проверьте позу и длительность ключа №' + (first[1] + 1))
     throw Error('Выберите файл .motion.json с движением из Figma')
   }
-  const { character, title, frames, fps } = parsed.data
+  const { character: source, title, frames, fps } = parsed.data
+  const character = source === 'timur' && frames.every((key) => key.pose.outfit !== 'resort')
+    ? 'koresh'
+    : source
   const count = doc.scenes.reduce((n, s) => n + s.frames.length, 0)
   if (count + frames.length > 5000 || doc.scenes.length >= 1000)
     throw Error('С новой сценой проект превысит предел в 5 000 кадров или 1 000 сцен')

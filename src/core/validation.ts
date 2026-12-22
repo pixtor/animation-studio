@@ -116,10 +116,46 @@ const spotNames={stand:'Пол',seat:'Сиденье',grip:'Опора руки'
 const savedSpot=spot.extend({label:z.string().max(90)})
  .transform(p=>p.label.trim()?p:{...p,label:spotNames[p.type]})
  .pipe(spot)
+// Before the split, both characters were saved as timur. New Timer poses
+// always carry "resort", including poses produced by the Figma plugin.
+// Change the parsed layers in place, leaving user labels, IDs and speech alone.
+function recoverCast(doc:Project){
+ let changed=false
+ for(const scene of doc.scenes){
+  let hoodie=false,shirt=false
+  for(const frame of scene.frames){
+   let oldLead=false
+   for(const a of frame.layers){
+    if(a.kind!=='actor'||a.character!=='timur'||!a.rig)continue
+    const classic=a.rig.outfit!=='resort'
+    if(a.name==='Тимур'){a.name=classic?'Кореш':'Тимер';changed=true}
+    if(!classic){shirt=true;continue}
+    hoodie=true
+    changed=true
+    a.character='koresh'
+    if(a.movement?.actor==='timur')a.movement.actor='koresh'
+    if(a.id==='emil'&&a.set==='rest')oldLead=true
+   }
+   if(oldLead)for(const d of frame.layers)
+    if(d.kind==='decor'&&d.performer==='timur')d.performer='koresh'
+  }
+  const story=scene.story
+  if(!story||!hoodie||shirt||story.plan.cast.includes('koresh'))continue
+  story.plan.cast=story.plan.cast.map(id=>id==='timur'?'koresh':id)
+  story.summer=story.summer.filter(id=>id!=='timur')
+  for(const beat of story.plan.beats)for(const role of [beat,...(beat.parallel??[])]){
+   if(role.actor!=='timur')continue
+   role.actor='koresh'
+   delete role.outfit
+   for(const key of role.keys??[])delete key.outfit
+  }
+ }
+ return changed
+}
 // IndexedDB returns isolated structured clones. Apply the same compatibility
 // rule here since these local documents do not pass through the file importer.
 export function recoverSavedPoints(doc:Project){
- let changed=false
+ let changed=recoverCast(doc)
  for(const s of doc.scenes)for(const f of s.frames)for(const p of f.bg.anchors??[]){
   if(typeof p?.label!=='string'||p.label.trim())continue
   const repaired=savedSpot.safeParse(p)
@@ -141,6 +177,7 @@ export function validate(data:unknown):Project{
  const parsed=schema.safeParse(data)
  if(!parsed.success)throw Error('Не удалось прочитать проект. Проверьте формат файла и версию редактора.')
  const d=parsed.data as Project
+ recoverCast(d)
  const unique=(list:{id:string}[])=>{if(new Set(list.map(x=>x.id)).size!==list.length)throw Error('Повторяющиеся слои или кадры в проекте')}
  unique(d.scenes);unique(d.sounds)
  let count=0

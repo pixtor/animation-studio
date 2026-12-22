@@ -15,7 +15,7 @@ export function tween(v:number,ease:Ease='smooth'){
 
 export function poseAtKey(id:CharacterId,start:RigPose,key:PoseKey,notes:string[]=[]){
  let p=key.reset?rig.neutral(id,key.view??start.view):key.view!=null&&key.view!==start.view?rig.changeView(id,start,key.view):start
- if((id==='emil'||id==='timur')&&(key.outfit??start.outfit))p={...p,outfit:key.outfit??start.outfit}
+ if(id==='emil'&&(key.outfit??start.outfit))p={...p,outfit:key.outfit??start.outfit}
  if(key.hands)p=poseHands(rig,id,p,key.hands,notes)
  if(key.body)p=poseBody(rig,id,p,key.body,notes)
  if(key.face){

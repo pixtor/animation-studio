@@ -11,7 +11,8 @@ function uniHandWatch(rec,d,st,original){
  const V={back:under,oblique:arc,edge:!under&&!arc},A={screen:mirror,left:true};
  const b={w:arm.w,b:toUnit(arm.e,arm.w)};
  if(id==='ak')return akDial(V,A,k,b,under?'open':'free');
- if(id==='kr'||id==='tm')return tmDial(V,A,k,b,under?'open':'free');
+ if(id==='tm')return original // tmrDial уже учитывает ракурс кисти
+ if(id==='kr')return tmDial(V,A,k,b,under?'open':'free');
  if(id==='il'){
    const watch=ilWatch(V,A,k,b,under?'open':'free');
    if(under)watch.paths=watch.paths.filter(p=>p.name!=='Циферблат'&&p.name!=='Свет на стекле');

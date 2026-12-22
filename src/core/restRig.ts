@@ -161,6 +161,7 @@ const portraits: Record<CharacterId, [number, number, number]> = {
   ivan: [0.27, 45, -440],
   andrey: [0.59, 97, -549],
   timur: [0.68, 65, -423],
+  koresh: [0.68, 65, -423],
   vlad: [0.74, 124, -391],
   askar: [0.64, 65, -433],
   'alpha-andrey': [0.7, 96, -503],

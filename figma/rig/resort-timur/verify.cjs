@@ -22,9 +22,9 @@ const test=()=>{
    assert.ok(w.first>=0&&w.last>=w.first)
    assert.ok(w.parts.every((p,i)=>!!p.headPart===(i>=w.first&&i<=w.last)))
    const list=w.parts.map(z=>z.key)
-   for(const name of ['neck','shirt','collar','palmPrint','laCuff','rlShorts','llShorts','raShoulder','laShoulder','belt','hip'])
+   for(const name of ['neck','shirt','collar','palmPrint','laWatch','rlShorts','llShorts','raShoulder','laShoulder','belt','hip'])
       assert.equal(list.filter(z=>name===z).length,1,name+' '+key)
-   for(const old of ['hood','hoodie','lining','laWatch','rlHem','llHem'])assert.ok(!list.includes(old),old)
+   for(const old of ['hood','hoodie','lining','laCuff','rlHem','llHem'])assert.ok(!list.includes(old),old)
    near(proj(w.mat.face,HD_P),w.sol.body.head)
    for(const k of skHands){
       const h=w.hands[k],j=w.sol.limbs[k]

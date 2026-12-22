@@ -11,6 +11,18 @@ export interface CastMark {
 type Spot = [column: number, row: number]
 
 // Offset aligned columns slightly to keep the cast in x order.
+// Three staggered rows leave space for the faces between foreground shoulders.
+const tallNine: Spot[] = [
+  [-2.5, 1],
+  [-1.58, 2],
+  [-1.42, 0],
+  [-0.5, 1],
+  [0.42, 0],
+  [0.58, 2],
+  [1.5, 1],
+  [2.34, 0],
+  [2.5, 2],
+]
 const tallEight: Spot[] = [
   [-2.08, 2],
   [-1.92, 0],
@@ -45,8 +57,8 @@ const tallSix: Spot[] = [
  */
 export function castMarks(format: Format, count: number, baseY: number, size: number): CastMark[] {
   const [width, height] = formats[format]
-  if (!Number.isInteger(count) || count < 0 || count > tallEight.length)
-    throw new RangeError('Можно расставить до восьми персонажей')
+  if (!Number.isInteger(count) || count < 0 || count > tallNine.length)
+    throw new RangeError('Можно расставить до девяти персонажей')
   if (count < 4) {
     const centers = [[], [0.5], [0.29, 0.71], [0.18, 0.5, 0.82]][count]
     return centers.map((x, depth) => ({ x: x * width, foot: baseY, height: size, depth }))
@@ -56,7 +68,7 @@ export function castMarks(format: Format, count: number, baseY: number, size: nu
   const wide = aspect >= 1.6 || (aspect >= 1.3 && count <= 5)
   const tall = aspect < 0.7 && count >= 6
   const spots: Spot[] = tall
-    ? [tallSix, tallSeven, tallEight][count - 6]
+    ? [tallSix, tallSeven, tallEight, tallNine][count - 6]
     : Array.from({ length: count }, (_, i) => [i - (count - 1) / 2, wide ? 0 : i % 2])
   const front = tall ? 2 : wide ? 0 : 1
   const span = spots[count - 1][0] - spots[0][0]
