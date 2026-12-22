@@ -1,0 +1,8 @@
+# Локальный голосовой профиль и дубли Эмиля
+/emil.safetensors
+/references/
+/takes/
+/*.wav
+/*.flac
+/.cache/
+/__pycache__/

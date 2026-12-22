@@ -1,0 +1,19 @@
+{
+  "name": "Эмиль",
+  "language": "Russian",
+  "model": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
+  "sample_rate": 24000,
+  "output_rate": 48000,
+  "default_style": "main",
+  "styles": {
+    "main": {"label": "Рассказ", "seeds": [794, 119, 353]},
+    "aside": {"label": "Короткая реплика", "seeds": [887, 892, 878]},
+    "question": {"label": "Вопрос", "seeds": [607, 592, 600]}
+  },
+  "generation": {
+    "temperature": 0.79,
+    "top_k": 36,
+    "subtalker_temperature": 0.8,
+    "non_streaming_mode": false
+  }
+}
