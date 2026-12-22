@@ -8,6 +8,8 @@ import {smooth,mix,unit,warn,cached,sin,cycleWeight,blendBone,blendDigits,direct
 import type {Cue,Memo,Arm} from './motionMath'
 import {handMotion} from './handMotion'
 import {faceMotion} from './faceMotion'
+import {armMotion} from './armMotion'
+import armMotions from './armMotions.json'
 
 const order:MotionChannel[]=['legs','torso','head','arm','hand','eyes','brows','mouth']
 type Clip={source:MotionTrack;start:number;end:number;group:string;channel:MotionChannel;finish:number}
@@ -132,12 +134,13 @@ function torso(p:RigPose,q:Cue){
 }
 function arm(actor:CharacterId,p:RigPose,k:Arm,q:Cue,memo:Memo){
  const {id,weight,t,notes}=q
- if(!weight)return p
  const base=p.u[k]
  if(p.u.pushup||p.u.pair||base.pin){
   warn(notes,(k==='la'?'Левая':'Правая')+' рука закреплена. Освободите её для движения.')
   return p
  }
+ if(Object.hasOwn(armMotions,id))return armMotion(actor,p,k,q,memo)
+ if(!weight)return p
  const v=p.view, dir=direction(v,k)
  const facing=(a:number)=>dir>0?a:180-a
  const far=v>0&&v<4&&k==='ra'||v>4&&k==='la'
