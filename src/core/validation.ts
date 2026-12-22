@@ -103,7 +103,7 @@ export const motionFile=z.strictObject({
 })
 const movement=z.strictObject({id,actor:character,base:rig,at:unit,tracks,spoken:z.boolean().optional()})
 const layer=z.discriminatedUnion('kind',[
- z.object({...common,kind:z.literal('actor'),character,dock:dock.optional(),rig:rig.optional(),movement:movement.optional(),motion:motion.optional(),set:z.enum(bodies),index:z.int().nonnegative(),changes,shadow:z.boolean()}),
+ z.object({...common,kind:z.literal('actor'),character,dock:dock.optional(),armsOver:z.strictObject({ra:id.optional(),la:id.optional()}).optional(),rig:rig.optional(),movement:movement.optional(),motion:motion.optional(),set:z.enum(bodies),index:z.int().nonnegative(),changes,shadow:z.boolean()}),
  z.object({...common,kind:z.literal('text'),style:z.enum(['text','subtitle','speech','thought','tag','title']),text:z.string().max(4000),size:z.number().min(5).max(1000),width:positive,color,back:color,font:z.enum(['Inter','Manrope','Georgia','monospace']),bold:z.boolean(),italic:z.boolean(),align:z.enum(['left','center','right']),tail:z.number().min(-1).max(1)}),
  z.object({...common,kind:z.literal('decor'),set:z.enum(['decors','bases']),index:z.int().nonnegative(),performer:character.optional()}),
  z.object({...common,kind:z.literal('image'),source:id,w:positive,h:positive}),

@@ -6,6 +6,8 @@ import { exercise } from '../rig/choreo/exercise'
 import type { CharacterId, RigPath, RigPose, RigRender, RigPoint } from '../rig'
 import { resolve } from '../rig'
 import { paintShadows } from './shadow'
+import { armPart } from './depth'
+import type { Part, Plane } from './depth'
 
 type Context = CanvasRenderingContext2D
 type DrawPath = Omit<RigPath, 'd'> & {
@@ -17,6 +19,7 @@ interface Artwork {
   id: CharacterId
   layers: DrawPath[][]
   layerKeys: string[]
+  depth: Part[]
   solution: RigRender['solution']
   pins: RigRender['pins']
   hands: RigRender['hands']
@@ -126,6 +129,7 @@ export function artwork(id: CharacterId, pose: RigPose): Artwork {
     id,
     layers: groups,
     layerKeys: layers.map((l) => l.key),
+    depth: layers.map((l) => armPart(id, l)),
     solution,
     pins,
     hands,
@@ -237,7 +241,7 @@ function hiddenPart(key: string, changes: Actor['changes']) {
   return false
 }
 
-function paint(ctx: Context, art: Artwork, only?: string, actor?: Actor) {
+function paint(ctx: Context, art: Artwork, only?: string, actor?: Actor, plane?: Plane) {
   const alpha = ctx.globalAlpha
   const bags =
     actor?.set === 'rest' && actor.index >= 75 && actor.index < 90 && !actor.changes.item?.hidden
@@ -253,9 +257,18 @@ function paint(ctx: Context, art: Artwork, only?: string, actor?: Actor) {
       changes.leftHand?.hidden ||
       changes.rightFoot?.hidden ||
       changes.leftFoot?.hidden)
+  let started = false
   for (let i = 0; i < layers.length; i++) {
     const layer = layers[i]
     if (hide && hiddenPart(art.layerKeys[i], changes)) continue
+    if (plane) {
+      const visible = plane[art.depth[i]]
+      // An arm behind the jacket or head stays behind it above the prop.
+      // Only erase on the isolated foreground canvas, never on the scene.
+      if (!visible && (plane.body || !started)) continue
+      if (!plane.body) ctx.globalCompositeOperation = visible ? 'source-over' : 'destination-out'
+      if (visible) started = true
+    }
     if (bags !== undefined) {
       ctx.globalAlpha = alpha
       if (layer === art.byPart.ra?.[0]) groceries(ctx, art, bags, 'ra')
@@ -281,17 +294,19 @@ export function paintPuppet(
   shadow = false,
   gait?: RigPose['gait'],
   actor?: Actor,
+  plane?: Plane,
 ) {
-  const prone = actor && onMat(actor)
+  const body = !plane || plane.body
+  const prone = body && actor && onMat(actor)
   if (prone) mat(ctx, actor)
   const art = artwork(id, pose),
     c = art.camera
   ctx.translate(c.x - pivot[0], c.y - pivot[1])
   ctx.scale(c.scale, c.scale)
-  if (shadow && !prone) paintShadows(ctx, id, pose, art, gait)
-  const index = actor?.set === 'rest' ? actor.index : undefined
+  if (body && shadow && !prone) paintShadows(ctx, id, pose, art, gait)
+  const index = body && actor?.set === 'rest' ? actor.index : undefined
   if (index !== undefined && index < 5 && !actor?.changes.item?.hidden) floorWeight(ctx, id)
-  paint(ctx, art, undefined, actor)
+  paint(ctx, art, undefined, actor, plane)
 }
 
 export type DetailMode = 'pose' | 'cycle' | 'portrait' | 'ra' | 'la' | 'rl' | 'll'
@@ -350,14 +365,24 @@ export function paintBox(ctx: Context, id: CharacterId, pose: RigPose, box: Box,
 }
 
 let hitContext: Context | undefined
-export function hitPuppet(id: CharacterId, pose: RigPose, localX: number, localY: number, pad: number) {
+export function hitPuppet(
+  id: CharacterId,
+  pose: RigPose,
+  localX: number,
+  localY: number,
+  pad: number,
+  plane?: Plane,
+  changes?: Actor['changes'],
+) {
   const art = artwork(id, pose),
     c = art.camera
   const px = (localX + pivot[0] - c.x) / c.scale,
     py = (localY + pivot[1] - c.y) / c.scale
   pad /= c.scale
   const ctx = (hitContext ??= document.createElement('canvas').getContext('2d')!)
-  for (const layer of art.layers) {
+  for (let i = art.layers.length - 1; i >= 0; i--) {
+    if (changes && hiddenPart(art.layerKeys[i], changes)) continue
+    const layer = art.layers[i]
     let inside = true
     for (const item of layer) {
       if (item.mask) {
@@ -371,9 +396,9 @@ export function hitPuppet(id: CharacterId, pose: RigPose, localX: number, localY
         ((item.fill && item.fill !== 'none') || item.grad) &&
         ctx.isPointInPath(item.path, px, py, item.fillRule)
       )
-        return true
+        return !plane || plane[art.depth[i]]
       ctx.lineWidth = 2 * pad + (item.w ?? 1)
-      if (ctx.isPointInStroke(item.path, px, py)) return true
+      if (ctx.isPointInStroke(item.path, px, py)) return !plane || plane[art.depth[i]]
     }
   }
   return false

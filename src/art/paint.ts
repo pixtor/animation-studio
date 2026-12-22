@@ -4,6 +4,8 @@ import type {Box,Changes,Component} from './vector'
 import {peekImage} from './resources'
 import type {Actor,Background,Caption,Decor,Frame,Layer,Point,Shape,Stroke} from '../core/model'
 import {clamp} from '../core/model'
+import {paintOrder} from './depth'
+import type {Plane} from './depth'
 
 type Ctx=CanvasRenderingContext2D
 export const actorComponent=(a:Actor)=>catalog(a.set)[a.index]??catalog('poses')[0]
@@ -96,13 +98,41 @@ export function toLocal(l:Layer,p:Point){
  const q=rotate({x:p.x-l.x,y:p.y-l.y},-l.angle)
  return {x:q.x/l.scale*(l.flip?-1:1),y:q.y/l.scale}
 }
+// A transparent part of a prop (for example a gap between table legs) must
+// still let the author select the body. Probe only a linked layer on a click.
+let pickContext:Ctx|undefined
+function propAlpha(l:Layer,p:Point){
+ if(!pickContext){
+  const c=document.createElement('canvas')
+  c.width=c.height=1
+  pickContext=c.getContext('2d',{willReadFrequently:true})!
+ }
+ pickContext.resetTransform()
+ pickContext.clearRect(0,0,1,1)
+ pickContext.translate(.5-p.x,.5-p.y)
+ paintLayer(pickContext,l)
+ return pickContext.getImageData(0,0,1,1).data[3]
+}
 export function hitLayer(f:Frame,p:Point,pad:number){
- const candidates=f.layers.slice().reverse().filter(l=>!l.hidden&&!l.locked&&l.opacity>0)
- for(const l of candidates){
+ const candidates=paintOrder(f.layers).reverse()
+ const targets=new Set<string>(),covered=new Set<string>()
+ for(const {layer:l,plane} of candidates){
+  if(!plane?.body||l.kind!=='actor')continue
+  for(const k of ['ra','la'] as const)if(!plane[k]&&l.armsOver?.[k])targets.add(l.armsOver[k]!)
+ }
+ for(const {layer:l,plane} of candidates){
+  if(l.hidden||l.opacity<=0)continue
+  if(targets.has(l.id)){
+   const alpha=propAlpha(l,p)
+   if(!alpha)continue
+   if(alpha===255)covered.add(l.id)
+  }
+  if(l.locked)continue
+  if(plane&&l.kind==='actor'&&l.armsOver&&Object.values(l.armsOver).some(id=>covered.has(id)))continue
   const q=toLocal(l,p),[x,y,w,h]=localBounds(l)
   const d=pad/l.scale
   if(q.x<x-d||q.x>x+w+d||q.y<y-d||q.y>y+h+d)continue
-  if(l.kind==='actor'&&l.rig&&!hitPuppet(l.character,l.rig,q.x,q.y,d))continue
+  if(l.kind==='actor'&&l.rig&&!hitPuppet(l.character,l.rig,q.x,q.y,d,plane,l.changes))continue
   if(l.kind==='shape'&&l.shape==='oval'&&Math.hypot(q.x/(w/2+d),q.y/(h/2+d))>1)continue
   if(l.kind==='stroke'&&!l.points.some(v=>Math.hypot(v.x-q.x,v.y-q.y)<l.size+d+6))continue
   return l
@@ -274,14 +304,14 @@ function prop(ctx:Ctx,l:Decor,omitBar:boolean){
  }})
 }
 
-export function paintLayer(ctx:Ctx,l:Layer,omitBar=false){
+export function paintLayer(ctx:Ctx,l:Layer,omitBar=false,plane?:Plane){
  if(l.hidden||l.opacity<=0)return
  ctx.save();ctx.translate(l.x,l.y);ctx.rotate(rad(l.angle));ctx.scale(l.flip?-l.scale:l.scale,l.scale)
  ctx.globalAlpha*=l.opacity
  switch(l.kind){
   case 'actor':{
    if(l.rig){
-    paintPuppet(ctx,l.character,l.rig,l.shadow,l.motion,l)
+    paintPuppet(ctx,l.character,l.rig,l.shadow,l.motion,l,plane)
     break
    }
    const c=actorComponent(l)
@@ -303,17 +333,17 @@ export function paintLayer(ctx:Ctx,l:Layer,omitBar=false){
 }
 // Apply opacity to a composite so that overlapping body parts stay opaque to one another.
 let buffer:HTMLCanvasElement|undefined
-function composite(ctx:Ctx,l:Layer,alpha:number,omitBar=false){
+function composite(ctx:Ctx,l:Layer,alpha:number,omitBar=false,plane?:Plane){
  const strength=l.opacity*alpha
  if(strength<=0||l.hidden)return
- if(strength>=.999){paintLayer(ctx,l,omitBar);return}
+ if(strength>=.999&&(!plane||plane.body)){paintLayer(ctx,l,omitBar,plane);return}
  if(!buffer)buffer=document.createElement('canvas')
  const cv=ctx.canvas
  if(buffer.width!==cv.width)buffer.width=cv.width
  if(buffer.height!==cv.height)buffer.height=cv.height
  const c=buffer.getContext('2d')!
  c.resetTransform();c.clearRect(0,0,cv.width,cv.height);c.setTransform(ctx.getTransform())
- paintLayer(c,{...l,opacity:1},omitBar)
+ paintLayer(c,{...l,opacity:1},omitBar,plane)
  ctx.save();ctx.resetTransform();ctx.globalAlpha=strength;ctx.drawImage(buffer,0,0);ctx.restore()
 }
 export function drawFrame(canvas:HTMLCanvasElement,f:Frame,size:[number,number],onions:Frame[]=[],preview?:Layer){
@@ -327,9 +357,9 @@ export function drawFrame(canvas:HTMLCanvasElement,f:Frame,size:[number,number],
  for(const near of onions){
   for(const l of near.layers)if(l.kind==='actor'||l.kind==='stroke')composite(ctx,l,.21)
  }
- for(const l of f.layers){
+ for(const {layer:l,plane} of paintOrder(f.layers,preview)){
   const omitBar=l.kind==='decor'&&l.id==='gym-rack'&&l.index===5&&f.layers.some(a=>a.kind==='actor'&&!a.hidden&&a.rig?.u.pair?.kind==='rail')
-  composite(ctx,preview&&l.id===preview.id?preview:l,1,omitBar)
+  composite(ctx,l,1,omitBar,plane)
  }
  return ctx
 }

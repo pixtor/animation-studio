@@ -34,6 +34,8 @@ interface Base extends Transform {
 }
 export interface Actor extends Base {
  kind:'actor';character:CharacterId;set:Body;index:number;changes:Changes;shadow:boolean
+ // Each anatomical arm can be composited immediately above a foreground prop.
+ armsOver?:Partial<Record<'ra'|'la',string>>
  rig?:RigPose
  movement?:import('../rig/choreo/editMotion').MotionSource
  motion?:{kind:'walk'|'run';phase:number}
