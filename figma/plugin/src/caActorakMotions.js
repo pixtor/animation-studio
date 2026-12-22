@@ -34,7 +34,7 @@ function akTuckedHands(view,u,opt){
   // Рука с ручной правкой, предметом или закреплённым запястьем свободна от кармана.
   return ['ra','la'].filter(k=>{
     const arm=u[k],hand=u.fingers?.[k]
-    if(!arm||arm.pin||hand&&(hand.prop||hand.p!=='Кулак'))return false
+    if(!arm||arm.pin||arm.layer&&arm.layer!=='auto'||hand&&(hand.prop||hand.p!=='Кулак'))return false
     if(opt.hands?.[k]!=='fist'||opt.layers?.[k]!==ref.opt.layers[k])return false
     return akPocketFields.every(f=>Math.abs(arm[f]-ref.u[k][f])<.001)
   })

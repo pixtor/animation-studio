@@ -80,6 +80,7 @@ function caMix(from,to,t,mode){
    const a=from.view,b=to.view,d=((b-a+12)%8)-4;
    const v=(Math.round(a+f*d)+8)%8;
    const A=a===v?from:caGait(from,v),B=b===v?to:caGait(to,v);w.view=v;
+   if(w.actor==='ak'&&w.opt?.pockets)w.opt.layers={...(f<.5?A:B).opt.layers};
    w.u=skMixPose(caMeta(w.actor,v),uniHandsKey(A),uniHandsKey(B),f,'linear').u;w.u.view=v;
   }
   w.u.head=w.q.roll;

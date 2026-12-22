@@ -84,9 +84,14 @@ function akBody(view=0,solution=null,opt={}){
   // оказывается только предплечье вместе с манжетой, часами и пальцами.
   for(const k of V.near==='r'?['la','ra']:['ra','la']){
     const A=ilSide(V,k),g=ilGesture(opt,k)
-    const side=opt.layers?.[k]||opt.u?.[k]?.layer
-    const back=side==='back'||side==='far'||side==='under'||opt.behind?.[k]
-    const front=!back&&(side==='front'||side==='over'||opt.front?.[k]||!V.back&&['phone','cup','quiet','text','cross','offer','one','open'].includes(g))
+    const manual=opt.u?.[k]?.layer
+    const side=manual&&manual!=='auto'?manual:opt.layers?.[k]
+    // Указание на кости приоритетнее начальной глубины позы. В виде со
+    // спины согнутые на коленях руки и кисти остаются за силуэтом тела.
+    const above=['front','near','over'].includes(side)
+    const behindBody=V.back&&!V.oblique&&!opt.front?.[k]
+    const back=['back','far','under'].includes(side)||!above&&(opt.behind?.[k]||behindBody)
+    const front=!back&&(above||opt.front?.[k]||!V.back&&['phone','cup','quiet','text','cross','offer','one','open'].includes(g))
     const {upper,lower}=akArm(V,sol,k,m[k],opt,front)
     const hidden=back||(A.far&&!front)
     if(hidden||A.far)behind.push(...upper)
