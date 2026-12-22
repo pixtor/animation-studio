@@ -10,6 +10,8 @@ import {cueText} from './choreo/subtitles'
 import {pushup} from './choreo/pushup'
 import {holdAction,sampleAction} from './choreo/actionView'
 import {compileMotion} from './choreo/playMotion'
+import {meetingReach} from './choreo/dialogueMotion'
+import {activeTracks} from './choreo/motions.mjs'
 import type {MotionTrack} from './choreo/motions.mjs'
 
 import type {PoseKey,CameraKey} from './choreo/script.mjs'
@@ -42,6 +44,20 @@ function nextSeat(points:Spot[],used:Set<string>,x:number){
  return choice
 }
 export const atOnce=(b:Beat):Performance[]=>[b,...(b.parallel||[])]
+// Arrange the opening two-shot once, before the first frame. The hands
+// then meet in the same world coordinates without moving either shoe.
+// Manual blocking, a continued scene and non-matching clips stay intact.
+function opensWithGreeting(plan:StoryPlan){
+ if(plan.cast.length!==2)return false
+ const roles=atOnce(plan.beats[0])
+ if(roles.length!==2)return false
+ const [a,b]=plan.cast.map((id,i)=>{
+   const role=roles.find(r=>r.actor===id)
+   if(!role||role.view!==(i?2:6)||role.action!=='pose'||role.keys?.some(k=>k.place||k.view!=null||k.contact))return
+   return activeTracks(role).find(t=>['highFive','handshake','fistBump'].includes(t.motion))
+ })
+ return a&&b&&a.motion===b.motion&&(a.start??0)===(b.start??0)&&(a.end??1)===(b.end??1)&&(a.repeat??1)===(b.repeat??1)
+}
 function stage(plan:StoryPlan,format:Format,start?:Frame){
  const [w,h]=formats[format]
  let bg:Background=start?{...start.bg}:makeBackground(plan.location)
@@ -76,7 +92,11 @@ function stage(plan:StoryPlan,format:Format,start?:Frame){
  const baseY=stand?clamp(box.canvas(stand.x,stand.y)[1],h*.68,h*.925):h*.86
  const C=plan.cast.length
  const size=Math.min(.74*h,w*(C===1?1.12:C===2?.85:.57),stand?Math.max(.49*h,stand.height*box.h):.70*h)
- return {bg,size,seat,cx,baseY,marks:castMarks(format,C,baseY,size)}
+ const marks=castMarks(format,C,baseY,size)
+ if(!start&&opensWithGreeting(plan)){
+   for(const [i,mark] of marks.entries())mark.x=w/2+(i?1:-1)*meetingReach*mark.height/935
+ }
+ return {bg,size,seat,cx,baseY,marks}
 }
 
 function faceSeries(id:CharacterId,p:RigPose,beat:Performance){

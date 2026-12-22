@@ -26,7 +26,7 @@ import {JobStatus,JobSummary,SkeletonToggle} from './choreo/Review'
 import {skeleton} from './choreo/previewSkeleton'
 import {PoseCheck} from './choreo/PoseCheck'
 import {duet} from './choreo/duet'
-import {greeting,pairedSigns} from './choreo/localMotion.mjs'
+import {greeting,pairedSigns,pairedGreeting} from './choreo/localMotion.mjs'
 import './choreo/staging.css'
 
 const demos:{name:string;prompt:string;cast:CharacterId[];summer?:CharacterId[]}[]=[
@@ -159,6 +159,11 @@ export function Director(){
   const p=recastPlan(plan,from,to)
   wear(summer.map(id=>id===from?to:id===to?from:id).filter(id=>id==='timur'||id==='emil'))
   setCast(p.cast);edit(p)
+ }
+ function loadPair(example:'signs'|'highFive'){
+  const pair:CharacterId[]=cast.length>1?cast.slice(0,2):[cast[0],cast[0]==='ilya'?'emil':'ilya']
+  const board=example==='signs'?pairedSigns(pair,location||undefined):pairedGreeting(pair,example,location||undefined)
+  loadBoard({provider:'local',cast:pair,...board},summer.filter(id=>pair.includes(id)))
  }
  function toggle(id:CharacterId){
   manual.current=true
@@ -301,11 +306,11 @@ export function Director(){
      <button type="button" className="duet-preview" onClick={()=>loadBoard({provider:'local',cast:[cast[0]],...greeting(cast[0],location||undefined)},summer.filter(id=>id===cast[0]))}>
        <span><Film size={16}/>Приветствие на ходу</span><small>{dict.actors[cast[0]]} · 6 дорожек · Без API</small>
      </button>
-     <button type="button" className="duet-preview" onClick={()=>{
-       const pair:CharacterId[]=cast.length>1?cast.slice(0,2):[cast[0],cast[0]==='ilya'?'emil':'ilya']
-       loadBoard({provider:'local',cast:pair,...pairedSigns(pair,location||undefined)},summer.filter(id=>pair.includes(id)))
-     }}>
+     <button type="button" className="duet-preview" onClick={()=>loadPair('signs')}>
        <span><Film size={16}/>Игра жестами</span><small>Два героя · 10 дорожек · Без API</small>
+     </button>
+     <button type="button" className="duet-preview" onClick={()=>loadPair('highFive')}>
+       <span><Film size={16}/>Дай пять!</span><small>Два героя · 8 дорожек · Без API</small>
      </button>
      <button type="button" className="duet-preview" onClick={()=>loadBoard(duet(format))}>
        <span><Sparkles size={16}/>Игра пальцами</span><small>Эмиль и Илья · 18 ключей · Открыть без API</small>

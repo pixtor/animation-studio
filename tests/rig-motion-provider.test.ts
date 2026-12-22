@@ -7,6 +7,7 @@ import { neutral } from '../src/rig'
 import { bare, knownPlan, recastPlan } from '../src/rig/choreo/client'
 import { duet } from '../src/rig/choreo/duet'
 import { motionIds, trackLimit } from '../src/rig/choreo/motions.mjs'
+import { pairedGreeting } from '../src/rig/choreo/localMotion.mjs'
 import type { MotionTrack } from '../src/rig/choreo/motions.mjs'
 import { checkScene, shotPlan } from '../src/rig/choreo/script.mjs'
 import { buildScene } from '../src/rig/storyboard'
@@ -88,6 +89,16 @@ test('Flash accepts editable motion tracks on both actors in a single pass', asy
   assert.ok(result.stats.checked > 2)
   assert.deepEqual(bare(result.plan), draft)
   assert.deepEqual(knownPlan(result.plan), result.plan)
+})
+
+test('Flash schedules matching greeting contacts and prop clips in the same scene', async () => {
+  const draft = pairedGreeting(['emil','ilya'],'handshake')
+  draft.beats.push({actor:'emil',action:'pose',seconds:2,tracks:[{motion:'micSpeak'},{motion:'yourTurn',side:'left'}]})
+  const stub = fixture(draft)
+  const result = await stub.run({quality:'flash',prompt:'Эмиль и Илья пожимают руки. Эмиль берёт микрофон и приглашает Илью к ответу.'})
+  assert.equal(stub.calls.length,1)
+  assert.equal(result.stats.score,0)
+  assert.deepEqual(bare(result.plan),draft)
 })
 
 test('Pro rehearses the shot before accepting a corrected mutual head turn', async () => {

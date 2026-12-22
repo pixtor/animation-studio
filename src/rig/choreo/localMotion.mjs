@@ -28,6 +28,26 @@ export function pairedSigns(cast,location='park-walk',intent={},takeTurns=false)
  if(other)step.parallel=[other]
  return {title:other?'Игра жестами':'Смена жестов',location,beats:[step]}
 }
+const greetings={highFive:'Дай пять!',fistBump:'Приветствие кулаками',handshake:'Рукопожатие'}
+export function pairedGreeting(cast,motion='highFive',location='park-walk'){
+ const roles=cast.slice(0,2).map((actor,i)=>({
+   actor,action:'pose',view:i?2:6,tracks:[
+    {motion,side:i&&motion!=='handshake'?'left':'right',start:.09,end:.91},
+    {motion:i?'smile':'grin',start:i?.26:.03,end:.99,strength:.73},
+    {motion:i?'nod':'browFlash',start:i?.51:.04,end:i?.94:.41,strength:.57},
+    {motion:'blink',start:i?.06:.68,end:i?.2:.81}
+   ]
+ }))
+ const [left,right]=roles
+ const beat={...left,seconds:motion==='handshake'?2.6:2.1,parallel:[right]}
+ return {title:greetings[motion],location,beats:[beat]}
+}
+function mutualGreeting(line){
+ if(/(?:не|без)\s+(?:да|жа|пож|рукопож|стук|удар|кос|хлоп)/iu.test(line))return
+ if(/(?<!\p{L})(?:да(?:ют|ли|й|ть|дут|ёт|ет)|отбива\p{L}*|отби\p{L}*)\s+(?:друг\s+другу\s+)?(?:пять|пятюню|ладошки)(?!\p{L}|\s+(?:минут|секунд|рубл|раз|дней))|хай[ -]?файв/iu.test(line))return 'highFive'
+ if(/рукопожат|(?:пожим|пожм|пожа|жмут|жмёт|жмет)\p{L}*[^.,]{0,28}\sрук/iu.test(line))return 'handshake'
+ if(/(?:стук|стукн|каса|соприкаса|бьют|удар|чока)\p{L}*[^.,]{0,22}\sкула(?:к|ч)/iu.test(line))return 'fistBump'
+}
 export function greeting(actor='emil',location='park-walk'){
  return {
   title:'Приветствие на ходу',location,
@@ -81,6 +101,10 @@ export function localMotions(prompt,cast,location,beats){
  const line=intent.request.trim().replace(/[.!?]+$/u,'')
  if(/[.!?\n]|затем|после этого|потом|далее|после чего/iu.test(line))return
  const words=beats.find(b=>b.action==='speak')
+ if(cast.length===2&&!words&&beats.every(b=>['idle','wave','look','turn','blink','laugh','nod'].includes(b.action))){
+  const greeting=mutualGreeting(line)
+  if(greeting)return pairedGreeting(cast,greeting,location)
+ }
  if(beats.some(b=>!['speak','idle','walk','run','wave','like','point','laugh','blink','nod','look','turn'].includes(b.action)))return
  if(intent.signs&&intent.together&&cast.length>=2&&!words&&!beats.some(b=>['walk','run'].includes(b.action)))
    return pairedSigns(cast,location,intent,/по очереди/iu.test(line))
