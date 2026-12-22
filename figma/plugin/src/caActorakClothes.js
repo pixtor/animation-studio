@@ -61,8 +61,8 @@ function akHoodie(V,sol){
       stitch(hood,'Наконечник',ilD('M',x+offset-3,395,'L',x+offset+3,395),1.5)
     }
     const front='M -50 451 L 50 451 C 57 468 69 494 80 512 C 79 525 77 537 72 548 C 33 550 -33 550 -72 548 C -77 537 -79 525 -80 512 C -69 494 -57 468 -50 451 Z'
-    const side='M -79 451 L -55 451 C -50 467 -25 492 -20 512 C -22 530 -25 542 -27 549 L -76 549 C -88 536 -86 509 -82 491 Z'
-    const quarter='M -79 451 L 21 451 C 28 468 40 494 52 512 C 51 525 49 537 44 548 C 12 550 -54 550 -80 548 C -85 537 -87 525 -88 512 C -85 494 -81 468 -79 451 Z'
+    const side='M -79 451 L -43 451 C -39 467 -23 492 -20 512 C -22 530 -25 542 -27 549 L -76 549 C -88 536 -86 509 -82 491 Z'
+    const quarter='M -79 451 L 28 451 C 36 468 44 494 52 512 C 51 525 49 537 44 548 C 12 550 -54 550 -80 548 C -85 537 -87 525 -88 512 C -85 494 -81 468 -79 451 Z'
     fabric(pocket,'Карман-кенгуру',V.edge?side:V.oblique?quarter:front)
   }
   return {lining:map(lining),neck:map(neck,neckPoint),torso:[map(torso),map(waist)],hood:map(hood),pocket:map(pocket)}

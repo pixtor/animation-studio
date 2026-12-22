@@ -65,7 +65,8 @@ function caGait(rec,view,keep=true){
  for(const k of ['hip','waist','chest','neck','head'])if((t.view>4)!==(view>4))t.u[k]*=-1;
  const d=normalizeDeg(HD_Y[rec.q.turn]-HD_Y[HD_V.indexOf(rec.view)]);
  t.q.turn=hdToYaw(HD_Y[HD_V.indexOf(view)]+d);t.q.roll=t.u.head;
- t.u.view=t.view=view;t.label=skDirs8[view];return t
+ t.u.view=t.view=view;t.label=skDirs8[view];
+ return rec.actor==='ak'&&rec.opt?.pockets?akPocketView(rec,t):t
 }
 function caMix(from,to,t,mode){
  if(t<=0||mode==='hold'&&t<1)return skCopyData(from);

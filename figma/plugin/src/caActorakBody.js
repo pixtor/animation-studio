@@ -78,7 +78,8 @@ function akBody(view=0,solution=null,opt={}){
   const V=ilView(view),sol=solution||skKinematics(akMeta(view),skNeutral(view)),m=akAttachments(view,sol,opt)
   const head=ilOn(akHead(opt.headView??view,opt.face||{}),p=>ilProj(m.face,p),akFaceScale)
   for(const part of head)part.headPart=true
-  const behind=[],shoulders=[],hands=[],ahead=[]
+  const behind=[],shoulders=[],hands=[],ahead=[],onPocket=[]
+  const tucked=akTuckedHands(view,opt.u,opt)
   // У дальней руки за грудью остаётся плечо. При жесте над одеждой
   // оказывается только предплечье вместе с манжетой, часами и пальцами.
   for(const k of V.near==='r'?['la','ra']:['ra','la']){
@@ -92,7 +93,10 @@ function akBody(view=0,solution=null,opt={}){
     else shoulders.push(...upper)
     if(hidden)behind.push(...lower)
     else if(front&&!V.back&&(opt.overFace?.[k]||['phone','cup','quiet','text'].includes(g)))ahead.push(...lower)
-    else hands.push(...lower)
+    else for(const part of lower){
+      if(!tucked.includes(k)||part.key==='laWatch')onPocket.push(part)
+      else hands.push(part)
+    }
   }
   const order=V.near==='r'?['ll','rl']:['rl','ll']
   if(opt.forwardLeg===order[0])order.reverse()
@@ -103,7 +107,6 @@ function akBody(view=0,solution=null,opt={}){
   const {lining,neck,torso,hood,pocket}=akHoodie(V,sol)
   // Длинные волосы закрывают верх капюшона, в том числе со спины.
   const cloth=[lining,neck,...torso,...shoulders,hood]
-  const tucked=!V.back&&opt.pockets
-  return [...behind,...legs,...cloth,!tucked&&pocket,...hands,tucked&&pocket,...head,...ahead]
+  return [...behind,...legs,...cloth,...hands,pocket,...onPocket,...head,...ahead]
     .filter(part=>part&&part.paths.length)
 }

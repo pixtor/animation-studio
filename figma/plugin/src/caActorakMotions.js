@@ -5,6 +5,51 @@ function akGestures(){
   }
 }
 
+// Входы в карман смещаются в проекции вместе с центром худи.
+// Локти и запястья задаются на скелете, чтобы направляющие шли за рукавами.
+function akPocketPose(view=0){
+  const V=ilView(view),d=V.dir,meta=akMeta(view),u=skNeutral(view)
+  const opt={pockets:true,headView:view,hands:{ra:'fist',la:'fist'},layers:{},face:{smile:12}}
+  for(const k of ['ra','la']){
+    const A=ilSide(V,k),s=A.screen
+    const [ex,ey,wx,wy,roll]=[
+      [131*s,458,83*s,512,80*s],
+      A.near?[122*d,458,59*d,511,84*d]:[-108*d,458,-72*d,506,-86*d],
+      A.near?[32*d,459,-10*d,511,88*d]:[24*d,456,0,505,89*d],
+      A.near?[-117*d,456,-91*d,508,-84*d]:[102*d,458,63*d,508,84*d],
+      [128*s,458,77*s,509,80*s]
+    ][V.slot]
+    ilPoseAt(meta,u,k,ilHome(ex,ey),ilHome(wx,wy),roll)
+    opt.layers[k]=V.back||A.far?'back':'front'
+  }
+  return {id:'pockets',name:'Руки в кармане худи',view,u,opt}
+}
+
+const akPocketFields=['swing','fold','roll','lenA','lenB']
+const akPocketRefs=[]
+function akTuckedHands(view,u,opt){
+  if(!opt?.pockets||u?.pair)return []
+  if(!u)return ['ra','la']
+  const ref=akPocketRefs[view]||(akPocketRefs[view]=akPocketPose(view))
+  // Рука с ручной правкой, предметом или закреплённым запястьем свободна от кармана.
+  return ['ra','la'].filter(k=>{
+    const arm=u[k],hand=u.fingers?.[k]
+    if(!arm||arm.pin||hand&&(hand.prop||hand.p!=='Кулак'))return false
+    if(opt.hands?.[k]!=='fist'||opt.layers?.[k]!==ref.opt.layers[k])return false
+    return akPocketFields.every(f=>Math.abs(arm[f]-ref.u[k][f])<.001)
+  })
+}
+function akPocketView(source,target){
+  const tucked=akTuckedHands(source.view,source.u,source.opt)
+  const after=akPocketPose(target.view)
+  for(const k of tucked){
+    for(const f of akPocketFields)target.u[k][f]=after.u[k][f]
+    target.opt.layers[k]=after.opt.layers[k]
+  }
+  if(!tucked.length)delete target.opt.pockets
+  return target
+}
+
 function akPresets(){
   const poses=[]
   function pose(id,name,view,headView,hands,face,angles,joints){
@@ -19,10 +64,7 @@ function akPresets(){
     return p
   }
   pose('stand','Слушает',1,1,{}, {gazeX:-26,smile:8}, {}, {})
-  const relaxed=pose('pockets','Руки в кармане худи',0,0,
-    {ra:'fist',la:'fist'}, {smile:12}, {},
-    {ra:[-131,458,-83,512,-80],la:[131,458,83,512,80]})
-  relaxed.opt.pockets=true
+  poses.push(akPocketPose())
   pose('wave','Приветствует',0,0, {ra:'open'}, {smile:43,browL:14,browR:11}, {},
     {ra:[-203,383,-218,269,169]})
   pose('offer','Объясняет',1,.5, {la:'offer'},
