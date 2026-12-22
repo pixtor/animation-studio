@@ -112,6 +112,6 @@ function uniShoeUI(k){
  return s
 }
 function uniPages(){
- const buttons=[['caEmSummer','Эмиль · лето'],['caTmSummer','Тимер · курорт'],['caProps40','Предметы и хваты'],['caShared40','Общие движения · I'],['caShared41','Общие движения · II']].map(([key,title])=>hdLink(key,title)).join('')
+ const buttons=[['caEmSummer','Эмиль · лето'],['caProps40','Предметы и хваты'],['caShared40','Общие движения · I'],['caShared41','Общие движения · II']].map(([key,title])=>hdLink(key,title)).join('')
  return buttons?'<h3>Общие детали и образы</h3><div class="navset">'+buttons+'</div>':''
 }

@@ -71,7 +71,7 @@ function caKeysUI(){
 function caBoards(){
  if(!cfg?.hd?.links)return '';
  const people=caPeopleUI();
- let s=uniPages()+'<h3>Персонажи</h3><div class="two">'+hdLink('caSheet1','Эмиль · Илья · Иван')+hdLink('caSheet2','Андрей · Тимер · Кореш · Влад')+'</div>';
+ let s=uniPages()+'<h3>Персонажи</h3><div class="two">'+hdLink('caSheet1','Эмиль · Илья · Иван')+hdLink('caSheet2','Андрей · Тимер · Кореш · Влад · Аскар')+'</div>';
  s+='<div class="navset">'+people.map(a=>a.id==='em'?listLink('Эмиль','home'):hdLink('ca'+a.id+'Home',a.title)).join('')+'</div><h3>Эмиль · голова и мимика</h3>';
  s+='<div class="navset">'+[['hdMap','Скелет головы'],['hdModel','Голова для правки'],['hdAngles','12 ракурсов'],['hdFeel','Эмоции'],['hdEyes','Глаза и брови'],['hdTalk','Речь'],['hdBlend','Сочетания'],['hdLive','Лицо в движении'],['hdCall','На оклик · Play'],['hdLine','Реплика · Play'],['hdLaugh','Смех · Play'],['hdBlink','Моргание · Play'],['hdWink','Подмигивание · Play'],['hdNod','Кивок · Play']].map(t=>hdLink(...t)).join('')+'</div>';
  if(people.length>1)s+='<h3>Повороты и движения</h3><div class="stack sm">'+people.slice(1).map(a=>'<div class="ca-note stack sm"><div class="ca-title">'+esc(a.title)+'</div><div class="navset">'+[['Base','Копия позы'],['Body','Повороты'],['Poses','Позы'],['Model','Голова'],['Face','Лицо'],['Talk','Речь · Play'],['Walk','Шаг · Play'],['Run','Бег · Play']].map(([k,t])=>{const key='ca'+a.id+k;return cfg.hd.links[key]?btn(t,'go:'+key,'flat','',false,a.title+' · '+t):''}).join('')+'</div></div>').join('')+'</div>';
