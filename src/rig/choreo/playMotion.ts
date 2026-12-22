@@ -4,16 +4,11 @@ import * as rig from '../index'
 import {activeTracks,motionInfo,lane,trackIssue} from './motions.mjs'
 import type {MotionTrack,MotionChannel,MotionId} from './motions.mjs'
 import {clamp} from '../../core/model'
+import {smooth,mix,unit,warn,cached,sin,cycleWeight,blendBone,blendDigits,direction} from './motionMath'
+import type {Cue,Memo,Arm} from './motionMath'
 
-const smooth=(t:number)=>{const u=clamp(t,0,1);return u*u*(3-2*u)}
-const mix=(a:number,b:number,t:number)=>a+(b-a)*t
-const unit=(t:number)=>clamp(t,0,1)
-const wrap=(deg:number)=>((deg+180)%360+360)%360-180
-const lerpAngle=(a:number,b:number,t:number)=>wrap(a+wrap(b-a)*t)
 const order:MotionChannel[]=['legs','torso','arm','hand','head','eyes','brows','mouth']
-const warn=(notes:string[],msg:string)=>{if(!notes.includes(msg))notes.push(msg)}
 type Clip={source:MotionTrack;start:number;end:number;group:string;channel:MotionChannel;finish:number}
-type Cue={clip:MotionTrack;id:MotionId;t:number;weight:number;power:number;direction:1|-1;phase:number;notes:string[]}
 function cue(c:Clip,at:number,notes:string[]): Cue|undefined{
  const clip=c.source, id=clip.motion, repeat=clip.repeat??1
  if(at<c.start || at>c.finish)return
@@ -65,22 +60,6 @@ export function compileMotion(actor:CharacterId,list?:MotionTrack[],notes:string
  }
 }
 
-type Arm='ra'|'la'
-type Memo=Map<string,RigPose[]>
-function cached(m:Memo,key:string,load:()=>RigPose[]){
- if(!m.has(key))m.set(key,load())
- return m.get(key)!
-}
-const sin=(t:number)=>Math.sin(Math.PI*t)
-const cycleWeight=(t:number)=>smooth(t/.14)*smooth((1-t)/.14)
-function blendBone(base:RigBone,target:RigBone,f:number){
- // Pins own the support, the chain owns its local rotations. Never
- // interpolate a bent elbow through the other side of a 180° arc.
- return {...base,swing:lerpAngle(base.swing,target.swing,f),
-  fold:mix(base.fold,target.fold,f),roll:lerpAngle(base.roll,target.roll,f),
-  lenA:mix(base.lenA??1,target.lenA??1,unit(f)),
-  lenB:mix(base.lenB??1,target.lenB??1,unit(f))}
-}
 function legs(actor:CharacterId,p:RigPose,q:Cue,memo:Memo){
  const {id,phase,power,weight,notes}=q
  if(p.u.pushup||p.u.pair){
@@ -149,7 +128,6 @@ function torso(p:RigPose,q:Cue){
  }
  return {...p,u}
 }
-const direction=(v:number,k:Arm)=>v===0||v===4?(k==='ra'?-1:1)*(v===4?-1:1):v<4?-1:1
 function arm(actor:CharacterId,p:RigPose,k:Arm,q:Cue,memo:Memo){
  const {id,weight,t,notes}=q
  if(!weight)return p
@@ -202,11 +180,6 @@ function shape(actor:CharacterId,p:RigPose,k:Arm,id:MotionId,memo:Memo){
  const [next]=cached(memo,'sign'+id+k+view,()=>[rig.setHand(actor,rig.neutral(actor,v),k,{p:gestures[id],v:view,prop:0})])
  const hand=next.u.fingers![k]!
  return id==='horns'?{...hand,b:[0,100,100,0,90],a:[-6,0,0,7,0],s:60}:hand
-}
-function blendDigits(a:HandConfig,b:HandConfig,t:number){
- const blend=(v:number[],w:number[])=>v.map((x,i)=>Math.round(mix(x,w[i],t)))
- return {...a,p:t<.5?a.p:b.p,v:t<.28?a.v:b.v,b:blend(a.b,b.b),a:blend(a.a,b.a),
-  j:a.j.map((row,i)=>blend(row,b.j[i])),s:Math.round(mix(a.s,b.s,t))}
 }
 function digits(actor:CharacterId,p:RigPose,k:Arm,q:Cue,memo:Memo){
  const {id,notes,t}=q
