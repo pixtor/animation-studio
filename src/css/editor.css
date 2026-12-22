@@ -407,6 +407,45 @@
 .projects-dialog .modal-body {
   min-height: 320px;
 }
+.example-card {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.projects-grid .example-card button {
+  border: 0;
+  border-radius: 0;
+}
+.projects-grid .example-card button:hover {
+  background: #f5f2ff;
+}
+.projects-grid .example-card button > span {
+  white-space: normal;
+}
+.projects-grid .example-card .example-play {
+  border-top: 1px solid var(--edge);
+  padding: 9px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  color: var(--violet);
+  font-weight: 600;
+  font-size: 13px;
+}
+.projects-dialog.example-watch .modal-body {
+  min-height: 0;
+}
+.example-watch .loop-stage {
+  height: min(52dvh, 470px);
+}
+.example-watch .loop-stage .preview {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 @media (max-width: 1090px) {
   .top-actions .ghost {
     padding-inline: 9px;
@@ -438,6 +477,9 @@
   }
 }
 @media (max-width: 470px) {
+  .top .brand, .top .examples-btn svg {
+    display: none;
+  }
   .top-actions .export-btn span {
     display: none;
   }
@@ -462,6 +504,13 @@
   }
   .director-btn b {
     display: none;
+  }
+}
+@media (max-width: 470px) {
+  .top-actions .examples-btn {
+    width: auto;
+    padding: 0 7px;
+    font-size: 11.5px;
   }
 }
 

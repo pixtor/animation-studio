@@ -11,7 +11,7 @@ import type {PartTween,PartPreview} from './partTween'
 import type {Easing,SequenceOptions,TweenOptions} from './animation'
 
 export type Pane='actor'|'location'|'objects'|'text'|'draw'|'audio'|'layers'|'properties'
-export type Modal='tour'|'export'|'new'|'library'|'keys'|'tween'|'partTween'|'cycle'|'present'|'scenes'|'delete'|'import'|'director'|'speech'|'motions'|null
+export type Modal='tour'|'export'|'new'|'library'|'examples'|'keys'|'tween'|'partTween'|'cycle'|'present'|'scenes'|'delete'|'import'|'director'|'speech'|'motions'|null
 export type Tool='joints'|'select'|'pan'|'pen'|'background'
 export interface Cursor {s:number;i:number;layer:string|null;anchor:number|null}
 type Entry=Cursor&{doc:Project}

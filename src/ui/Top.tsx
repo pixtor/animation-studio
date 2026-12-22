@@ -64,6 +64,7 @@ export function Top(){
    <Icon label="Повторить (Ctrl Shift Z)" icon={Redo2} disabled={!future.length} onClick={()=>undo(true)}/>
   </div>
   <div className="top-actions">
+   <button className="examples-btn ghost" onClick={()=>modal('examples')} title="Примеры проектов" aria-label="Примеры проектов"><PanelsTopLeft size={17}/><span>Примеры</span></button>
    <button className="projects-btn ghost" onClick={()=>modal('library')} title="Проекты и примеры" aria-label="Проекты"><FolderOpen size={17}/><span>Проекты</span></button>
    <button className="director-btn ghost" onClick={()=>modal('director')} title="Создать сцену по сценарию" aria-label="ИИ · Сценарий"><Sparkles size={16}/><span>Сценарий</span><b>ИИ</b></button>
    <Icon icon={HelpCircle} className="help" label="Помощь и сочетания клавиш (?)" onClick={()=>modal('keys')}/>

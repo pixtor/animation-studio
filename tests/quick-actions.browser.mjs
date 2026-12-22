@@ -57,6 +57,7 @@ try {
     for (const element of [
       scene,
       remove,
+      button('Примеры проектов'),
       button('Проекты'),
       button('ИИ · Сценарий'),
       button('Экспорт'),
@@ -85,6 +86,14 @@ try {
   await remove.waitFor({ state: 'detached' })
   assert.notEqual(await scene.getAttribute('title'), current)
   await button('Отменить (Ctrl Z)').click()
+  assert.equal(await scene.getAttribute('title'), current)
+  await button('Примеры проектов').click()
+  await button('Смотреть пример «Пробежка на закате»').click()
+  await button('Приостановить пример').click()
+  await button('К примерам').click()
+  await button('Открыть пример «День отдыха»').waitFor()
+  await page.keyboard.press('Escape')
+  await scene.waitFor()
   assert.equal(await scene.getAttribute('title'), current)
   assert.deepEqual(errors, [])
   console.log('Scene shortcut, confirmation and undo passed')

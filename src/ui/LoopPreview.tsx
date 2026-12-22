@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Pause, Play, StepBack, StepForward } from 'lucide-react'
-import type { Format, Frame, Media } from '../core/model'
+import type { Format, Frame, Media, Project } from '../core/model'
+import { startSound } from '../core/audio'
 import { timecode } from '../core/model'
 import { Preview } from './Preview'
 import type { PreviewOverlay } from './Preview'
@@ -21,8 +22,10 @@ export function LoopPreview({
   firstNumber = 1,
   keepFrame = false,
   onFrame,
+  soundtrack,
 }: {
   frames: Frame[]
+  soundtrack?: Project
   display?: Frame[]
   firstNumber?: number
   keepFrame?: boolean
@@ -59,20 +62,36 @@ export function LoopPreview({
   useEffect(() => {
     if (!running || last < 1) return
     let id = 0
-    const start = performance.now(),
-      offset = ticks[Math.min(step, last)] || 0
+    let start = performance.now()
+    const offset = ticks[Math.min(step, last)] || 0
     const duration = length + repeatDelay * fps
-    let i = Math.min(step, last)
+    let i = Math.min(step, last),
+      cycle = 0
+    let stop: (() => void) | undefined
     const tick = (now: number) => {
-      const at = (offset + ((now - start) * fps) / 1000) % duration
+      const elapsed = offset + ((now - start) * fps) / 1000
+      const at = elapsed % duration
+      if (soundtrack && Math.floor(elapsed / duration) !== cycle) {
+        cycle = Math.floor(elapsed / duration)
+        stop?.()
+        stop = startSound(soundtrack, at / fps)
+      }
       if (at < ticks[i]) i = 0
       while (i < last && ticks[i + 1] <= at) i++
       seek(i)
       id = requestAnimationFrame(tick)
     }
-    id = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(id)
-  }, [ticks, running, fps, length, last, repeatDelay])
+    const begin = () => {
+      start = performance.now()
+      id = requestAnimationFrame(tick)
+    }
+    if (soundtrack) stop = startSound(soundtrack, offset / fps, begin)
+    else begin()
+    return () => {
+      cancelAnimationFrame(id)
+      stop?.()
+    }
+  }, [ticks, running, fps, length, last, repeatDelay, soundtrack])
   function move(to: number) {
     run(false)
     seek((to + frames.length) % frames.length)

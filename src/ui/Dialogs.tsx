@@ -11,7 +11,7 @@ import {LoopPreview} from './LoopPreview'
 import {defaultTween,interpolate,matchesForTween,tweenRange} from '../core/animation'
 import {Tour} from './Tour'
 import {useEffect,useMemo,useState} from 'react'
-import {ArrowDown,ArrowUp,Copy,FilePlus2,FolderOpen,Plus,Trash2} from 'lucide-react'
+import {ArrowDown,ArrowUp,Copy,FilePlus2,FolderOpen,Play,Plus,Trash2} from 'lucide-react'
 import {castActor,classicExample,example,formats,fpsOptions,project,reformat,tickCount,timecode,totalTicks} from '../core/model'
 import type {Format,Project} from '../core/model'
 import {restDay} from '../core/restDay'
@@ -54,7 +54,9 @@ function ProjectDialog(){
  const [error,setError]=useState('')
  const [confirm,ask]=useState('')
  const [busy,loading]=useState(false)
- const [tab,setTab]=useState<'cloud'|'local'|'examples'>(location.protocol==='file:'?'local':'cloud')
+ const [tab,setTab]=useState<'cloud'|'local'|'examples'>(a.modal==='examples'?'examples':location.protocol==='file:'?'local':'cloud')
+ const [watch,show]=useState<Project>()
+ const reel=useMemo(()=>watch?.scenes.flatMap(scene=>scene.frames),[watch])
  const demos=useMemo(()=>tab==='examples'?[restDay(),example(),{...classicExample(),title:'Пробежка · готовые позы'}]:[],[tab])
  const refresh=()=>savedProjects().then(setSaved).catch(()=>setError('Автосохранение в этом браузере недоступно. Скачивайте файлы проекта из меню.'))
  useEffect(()=>{void refresh()},[])
@@ -63,27 +65,40 @@ function ProjectDialog(){
   loading(true)
   void (typeof p==='string'?openSaved(p):switchProject(p)).catch(e=>{setError(e.message);loading(false)})
  }
+ if(watch&&reel)return <Dialog title={watch.title} className="projects-dialog example-watch" close={close} busy={busy}>
+  <div className="modal-body stack">
+   <LoopPreview frames={reel} media={watch.media} format={watch.format} fps={watch.fps} soundtrack={watch} label={'Просмотр примера «'+watch.title+'»'}/>
+   {!!error&&<p className="error">{error}</p>}
+  </div>
+  <footer>
+   <button className="ghost" disabled={busy} onClick={()=>show(undefined)}>К примерам</button>
+   <button className="primary" disabled={busy} onClick={()=>open(watch)}>Открыть копию</button>
+  </footer>
+ </Dialog>
  return <Dialog title="Проекты и примеры" className="projects-dialog" close={close} busy={busy}>
  <div className="modal-body stack">
-  <div className="two-fields">
+  {tab!=='examples'&&<><div className="two-fields">
    <button className="wide-btn" onClick={()=>modal('new')}><FilePlus2 size={16}/>Новый проект</button>
    <button className="wide-btn" onClick={()=>document.querySelector<HTMLInputElement>('[data-project-file]')?.click()}><FolderOpen size={16}/>Открыть файл</button>
   </div>
-  <MotionImport/>
+  <MotionImport/></>}
   <Segment label="Проекты" value={tab} options={[[ 'cloud','Сервер'],['local','Устройство'],['examples','Примеры']]} onChange={setTab}/>
   {tab==='cloud'?<Cloud/>:tab==='examples'?<>
   <div className="projects-grid demos">
-  {demos.map((d,i)=><button onClick={()=>open(d)} key={d.id} aria-label={'Открыть пример «'+d.title+'»'}>
+  {demos.map((d,i)=><div className="example-card" key={d.id}>
+   <button onClick={()=>open(d)} aria-label={'Открыть пример «'+d.title+'»'}>
    <div className={'poster demo-'+i}>
    {i===0?<>
     {[ [0,20],[1,17],[5,18],[8,34] ].map(([s,f])=><Preview key={s} frame={d.scenes[s].frames[f]} format={d.format} media={d.media}/>)}
    </>:<Preview frame={d.scenes[0].frames[0]} format={d.format} media={d.media}/>}
     <b>{timecode(totalTicks(d)/d.fps,true)}</b>
    </div>
-   <span>{d.title}</span><small>{i===0?'9 сцен · 9:16 · без звука':'16 кадров · 16:9'}</small>
-  </button>)}
+   <span>{d.title}</span><small>{d.format} · {d.sounds.length?'Со звуком':'Без звука'}</small>
+   </button>
+   <button className="example-play" onClick={()=>show(d)} aria-label={'Смотреть пример «'+d.title+'»'}><Play size={14} fill="currentColor"/>Смотреть</button>
+  </div>)}
   </div>
-  <p className="muted hint">Каждый пример открывается как новый проект. Его можно менять и экспортировать.</p>
+  <p className="muted hint">Смотрите примеры прямо здесь. Нажмите на обложку, чтобы открыть редактируемую копию.</p>
   </>:<>
   <h3>На этом устройстве</h3>
   {saved.length===0&&!error&&<p className="muted">Здесь появятся сохранённые проекты</p>}
@@ -220,6 +235,7 @@ export function Dialogs(){
  switch(dialog){
  case 'tour':return <Tour/>
  case 'new':return <NewDialog/>
+ case 'examples':
  case 'library':return <ProjectDialog/>
  case 'director':return <Director/>
  case 'motions':return <MotionDialog/>
