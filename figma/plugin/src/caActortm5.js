@@ -1,4 +1,4 @@
-// Геометрия Тимура. Общий формат кинематики, собственные длины костей и упоры.
+// Общая геометрия Тимера и Кореша. Общий формат кинематики, собственные длины костей и упоры.
 function tmMeta(view=0){
  const meta=ilMeta(view),V=ilView(view),d=V.dir
  meta.body={hip:ilHome(0,581),waist:ilHome(0,523),chest:ilHome(0,408),neck:ilHome(0,289),head:ilHome(0,tmPivot)}
